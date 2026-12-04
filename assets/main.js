@@ -156,7 +156,6 @@
   // slug -> assets/logos/<slug>.png (official logo you download);
   // domain -> automatic fallback logo pulled from the org's own web identity
   var ORGS = [
-    { name: 'Kaba Construction',   slug: 'kaba',               domain: '' },
     { name: 'GA Telesis',          slug: 'ga-telesis',         domain: 'gatelesis.com' },
     { name: 'Penn State University', slug: 'penn-state',       domain: 'psu.edu' },
     { name: 'ETH Zürich',          slug: 'eth-zurich',         domain: 'ethz.ch' },
