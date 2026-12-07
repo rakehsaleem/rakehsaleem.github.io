@@ -28,7 +28,13 @@
 .feat.open .chev{transform:rotate(180deg)}
 .feat-body p{font-size:14px;color:var(--muted)}
 .feat-more{max-height:0;overflow:hidden;transition:max-height .35s ease}
-.feat.open .feat-more{max-height:900px}
+.feat.open .feat-more{max-height:1400px}
+.feat-body a.inline{color:var(--teal);font-weight:500}
+.feat-body a.inline:hover{text-decoration:underline}
+.shots{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:2px 0 16px}
+.shots figure{margin:0;border:1px solid var(--line);border-radius:12px;overflow:hidden;background:#fff}
+.shots img{display:block;width:100%;height:auto}
+.shots figcaption{font-size:12px;color:var(--muted);padding:7px 10px;background:var(--card);border-top:1px solid var(--line)}
 .feat-more-inner{padding:0 24px 22px;border-top:1px dashed var(--line);margin:0 0 0 0;padding-top:16px}
 .feat-more-inner ul{margin:0 0 12px;padding-left:18px}
 .feat-more-inner li{font-size:13.5px;color:var(--muted);line-height:1.6;margin-bottom:5px}
@@ -138,18 +144,25 @@ svg .heat2{fill:var(--teal);opacity:.14}
         <h3>MASON · multi-agent renovation platform
           <svg class="chev" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="m6 9 6 6 6-6"/></svg>
         </h3>
-        <p>An independent project: a two-stage platform that takes a kitchen or bath from address to client proposal, then from approved scope to bill of materials and crew schedule.</p>
-        <div class="tags"><span class="tag">LangGraph</span><span class="tag">multi-agent</span><span class="tag">OR-Tools CP-SAT</span><span class="tag">Pydantic</span></div>
+        <p>Built and released as an independent project (v1.0): a two-stage platform that takes a kitchen or bath from a street address to a priced client proposal, then from approved scope to a bill of materials and crew schedule. There is a <a class="inline" href="https://mason-demo.streamlit.app/" target="_blank" rel="noopener">live demo</a> you can try without signing up.</p>
+        <div class="tags"><span class="tag">LangGraph</span><span class="tag">multi-agent</span><span class="tag">OR-Tools CP-SAT</span><span class="tag">Pydantic</span><span class="tag">Streamlit</span><span class="tag">three.js</span></div>
       </div>
     </div>
     <div class="feat-more"><div class="feat-more-inner">
+      <div class="shots">
+        <figure><img src="assets/mason/kitchen-a-refresh.jpg" alt="MASON 3D model, option A: white shaker cabinets, stainless appliances, peninsula with two stools" loading="lazy" width="720" height="552"><figcaption>Option A · cosmetic refresh</figcaption></figure>
+        <figure><img src="assets/mason/kitchen-b-value.jpg" alt="MASON 3D model, option B: warm wood cabinets, brass hardware, chimney hood, peninsula" loading="lazy" width="720" height="552"><figcaption>Option B · value-add</figcaption></figure>
+        <figure><img src="assets/mason/kitchen-c-luxury.jpg" alt="MASON 3D model, option C: walnut cabinets, glass-front uppers, pro range, brass pendants, waterfall peninsula" loading="lazy" width="720" height="552"><figcaption>Option C · luxury</figcaption></figure>
+      </div>
       <ul>
-        <li><strong>Stage 1, before the site visit:</strong> pulls and cross-checks property records from several live sources, designs three renovation options with scaled CAD plans and interactive 3D models, prices each one, and produces a client proposal PDF.</li>
+        <li><strong>Stage 1, before the site visit:</strong> queries ATTOM, RentCast, US Census, and FEMA in parallel and reconciles them into one property record, then designs three options per room. Each gets a scaled CAD plan with IRC, NKBA, and NEC clearance checks, an interactive three.js 3D model, a line-by-line price, and an ROI estimate, ending in a client proposal PDF.</li>
         <li><strong>Hybrid by design:</strong> LLM agents write design direction and read site photos and plans through Pydantic-validated structured outputs; any rewrite that changes a number is rejected, so every quantity, price, and hour comes from deterministic Python.</li>
-        <li><strong>Stage 2, in progress:</strong> a LangGraph takeoff and budget critic feed a CP-SAT crew scheduler with task precedence, crew-size limits, skill matching, and room-occupancy constraints.</li>
-        <li>Runs offline without API keys, with an offline test suite that blocks every real network call.</li>
+        <li><strong>Stage 2, after approval:</strong> a LangGraph takeoff and budget critic feed an OR-Tools CP-SAT crew scheduler (task precedence, crew-size limits, trade skills, and room occupancy) that produces the bill of materials, a Gantt schedule, and a Houzz Pro export.</li>
+        <li><strong>Built to ship:</strong> 199 offline tests in CI on Linux and Windows, a public demo that runs fully offline and saves nothing, and an offline mode that labels every estimated figure when no API keys are set.</li>
       </ul>
       <div class="feat-links">
+        <a href="https://mason-demo.streamlit.app/" target="_blank" rel="noopener">Try the live demo →</a>
+        <a href="https://github.com/rakehsaleem/mason-agentic-engine" target="_blank" rel="noopener">Code on GitHub →</a>
         <a href="contact.html">Ask me about it →</a>
       </div>
     </div></div>
