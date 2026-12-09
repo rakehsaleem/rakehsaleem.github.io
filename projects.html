@@ -35,6 +35,7 @@
 .shots figure{margin:0;border:1px solid var(--line);border-radius:12px;overflow:hidden;background:#fff}
 .shots img{display:block;width:100%;height:auto}
 .shots figcaption{font-size:12px;color:var(--muted);padding:7px 10px;background:var(--card);border-top:1px solid var(--line)}
+.feat-group{font-family:'IBM Plex Mono',monospace;font-size:12px;letter-spacing:.1em;text-transform:uppercase;color:var(--faint);margin:30px 0 12px}
 .feat-more-inner{padding:0 24px 22px;border-top:1px dashed var(--line);margin:0 0 0 0;padding-top:16px}
 .feat-more-inner ul{margin:0 0 12px;padding-left:18px}
 .feat-more-inner li{font-size:13.5px;color:var(--muted);line-height:1.6;margin-bottom:5px}
@@ -366,62 +367,6 @@ svg .heat2{fill:var(--teal);opacity:.14}
     </div></div>
   </article>
 
-  <article class="feat" id="feat-uav">
-    <div class="feat-head" role="button" tabindex="0" aria-expanded="false">
-      <div class="feat-vis">
-        <svg viewBox="0 0 520 300" aria-hidden="true">
-          <line x1="24" y1="248" x2="496" y2="248" class="lnf" opacity=".5"/>
-          <path d="M30 212 Q260 198 490 212" class="ln" stroke-width="2.4"/>
-          <path d="M30 222 Q260 208 490 222" class="lnf"/>
-          <rect x="186" y="86" width="7" height="122" rx="2" fill="var(--teal)" opacity=".8"/>
-          <rect x="326" y="86" width="7" height="122" rx="2" fill="var(--teal)" opacity=".8"/>
-          <g class="lnf" opacity=".65">
-            <line x1="189" y1="92" x2="96" y2="208"/><line x1="189" y1="104" x2="122" y2="207"/><line x1="189" y1="118" x2="150" y2="206"/>
-            <line x1="189" y1="92" x2="282" y2="206"/><line x1="189" y1="104" x2="256" y2="206"/><line x1="189" y1="118" x2="228" y2="205"/>
-            <line x1="330" y1="92" x2="423" y2="208"/><line x1="330" y1="104" x2="397" y2="207"/><line x1="330" y1="118" x2="369" y2="206"/>
-            <line x1="330" y1="92" x2="237" y2="206"/><line x1="330" y1="104" x2="263" y2="206"/><line x1="330" y1="118" x2="291" y2="205"/>
-          </g>
-          <path d="M60 46 Q160 28 260 40 T470 44" class="lnf" stroke-dasharray="3 6"/>
-          <g class="ln">
-            <line x1="244" y1="52" x2="276" y2="52"/>
-            <circle cx="249" cy="43" r="7"/><circle cx="271" cy="43" r="7"/>
-            <line x1="249" y1="50" x2="253" y2="58"/><line x1="271" y1="50" x2="267" y2="58"/>
-            <rect x="253" y="52" width="14" height="8" rx="3" fill="var(--tint)"/>
-          </g>
-          <path d="M260 62 L232 200 L288 200 Z" fill="var(--teal)" opacity=".10"/>
-          <path d="M260 62 L232 200 M260 62 L288 200" class="lnf" opacity=".7"/>
-          <!-- damage on the deck and the CNN's detections -->
-          <path d="M248 202 l5 -3 4 3 5 -3 4 2 6 -3" fill="none" stroke="var(--muted)" stroke-width="1.5"/>
-          <path d="M372 206 c4 -4 12 -5 16 -1 c2 3 -2 6 -8 6 c-4 0 -9 -1 -8 -5 Z" fill="var(--tint)" stroke="var(--muted)" stroke-width="1.2"/>
-          <path d="M184 150 l3 6 -2 5 3 6" fill="none" stroke="var(--muted)" stroke-width="1.4"/>
-          <rect x="242" y="194" width="38" height="13" rx="2" fill="none" stroke="var(--teal)" stroke-width="1.8"/><rect x="242" y="183" width="38" height="11" rx="2" fill="var(--teal)"/><text x="246" y="191" font-family="IBM Plex Mono,monospace" font-size="8.5" font-weight="500" fill="var(--card)">crack</text><rect x="366" y="199" width="28" height="12" rx="2" fill="none" stroke="var(--teal)" stroke-width="1.8"/><rect x="366" y="188" width="38" height="11" rx="2" fill="var(--teal)"/><text x="370" y="196" font-family="IBM Plex Mono,monospace" font-size="8.5" font-weight="500" fill="var(--card)">spall</text><rect x="178" y="146" width="16" height="26" rx="2" fill="none" stroke="var(--teal)" stroke-width="1.8"/><rect x="178" y="135" width="38" height="11" rx="2" fill="var(--teal)"/><text x="182" y="143" font-family="IBM Plex Mono,monospace" font-size="8.5" font-weight="500" fill="var(--card)">crack</text>
-          <g fill="var(--teal)"><path d="M120 200 c-4.5 -7 -7 -10 -7 -13.6 a7 7 0 1 1 14 0 c0 3.6 -2.5 6.6 -7 13.6Z"/></g>
-          <text x="120" y="240" text-anchor="middle" class="tl">geo-tagged capture</text>
-          <text x="330" y="240" text-anchor="middle" class="tla">CNN detection</text>
-          <text x="24" y="288" class="tl">50+ inspection flights · damage found and located from the air</text>
-        </svg>
-      </div>
-      <div class="feat-body">
-        <h3>UAV bridge inspection
-          <svg class="chev" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="m6 9 6 6 6-6"/></svg>
-        </h3>
-        <p>Drone imaging with geo-tagging and deep CNNs that turned a slow manual bridge survey into an instant, repeatable visual assessment.</p>
-        <div class="tags"><span class="tag">UAV</span><span class="tag">CNN</span><span class="tag">geo-tagging</span></div>
-      </div>
-    </div>
-    <div class="feat-more"><div class="feat-more-inner">
-      <ul>
-        <li>Built the end-to-end acquisition pipeline: flight planning, image capture with geo-tagging, and custom image stitching over high-resolution geospatial data.</li>
-        <li>Data from 50+ inspection flights; real-time deep CNNs on edge devices improved dynamic risk-detection speed by 25%.</li>
-        <li>Published in Structural Health Monitoring (2021), one of my most-cited papers.</li>
-      </ul>
-      <div class="feat-links">
-        <a href="https://journals.sagepub.com/doi/10.1177/1475921720932384" target="_blank" rel="noopener">SHM paper →</a>
-        <a href="https://github.com/rakehsaleem" target="_blank" rel="noopener">Related code →</a>
-      </div>
-    </div></div>
-  </article>
-
   <article class="feat" id="feat-forecast">
     <div class="feat-head" role="button" tabindex="0" aria-expanded="false">
       <div class="feat-vis">
@@ -479,6 +424,133 @@ svg .heat2{fill:var(--teal);opacity:.14}
       </div>
     </div></div>
   </article>
+  <p class="feat-group">Foundations · Chung-Ang University · 2018 - 2020</p>
+  <article class="feat" id="feat-uav">
+    <div class="feat-head" role="button" tabindex="0" aria-expanded="false">
+      <div class="feat-vis">
+        <svg viewBox="0 0 520 300" aria-hidden="true">
+          <line x1="24" y1="248" x2="496" y2="248" class="lnf" opacity=".5"/>
+          <path d="M30 212 Q260 198 490 212" class="ln" stroke-width="2.4"/>
+          <path d="M30 222 Q260 208 490 222" class="lnf"/>
+          <rect x="186" y="86" width="7" height="122" rx="2" fill="var(--teal)" opacity=".8"/>
+          <rect x="326" y="86" width="7" height="122" rx="2" fill="var(--teal)" opacity=".8"/>
+          <g class="lnf" opacity=".65">
+            <line x1="189" y1="92" x2="96" y2="208"/><line x1="189" y1="104" x2="122" y2="207"/><line x1="189" y1="118" x2="150" y2="206"/>
+            <line x1="189" y1="92" x2="282" y2="206"/><line x1="189" y1="104" x2="256" y2="206"/><line x1="189" y1="118" x2="228" y2="205"/>
+            <line x1="330" y1="92" x2="423" y2="208"/><line x1="330" y1="104" x2="397" y2="207"/><line x1="330" y1="118" x2="369" y2="206"/>
+            <line x1="330" y1="92" x2="237" y2="206"/><line x1="330" y1="104" x2="263" y2="206"/><line x1="330" y1="118" x2="291" y2="205"/>
+          </g>
+          <path d="M60 46 Q160 28 260 40 T470 44" class="lnf" stroke-dasharray="3 6"/>
+          <g class="ln">
+            <line x1="244" y1="52" x2="276" y2="52"/>
+            <circle cx="249" cy="43" r="7"/><circle cx="271" cy="43" r="7"/>
+            <line x1="249" y1="50" x2="253" y2="58"/><line x1="271" y1="50" x2="267" y2="58"/>
+            <rect x="253" y="52" width="14" height="8" rx="3" fill="var(--tint)"/>
+          </g>
+          <path d="M260 62 L232 200 L288 200 Z" fill="var(--teal)" opacity=".10"/>
+          <path d="M260 62 L232 200 M260 62 L288 200" class="lnf" opacity=".7"/>
+          <!-- damage on the deck and the CNN's detections -->
+          <path d="M248 202 l5 -3 4 3 5 -3 4 2 6 -3" fill="none" stroke="var(--muted)" stroke-width="1.5"/>
+          <path d="M372 206 c4 -4 12 -5 16 -1 c2 3 -2 6 -8 6 c-4 0 -9 -1 -8 -5 Z" fill="var(--tint)" stroke="var(--muted)" stroke-width="1.2"/>
+          <path d="M184 150 l3 6 -2 5 3 6" fill="none" stroke="var(--muted)" stroke-width="1.4"/>
+          <rect x="242" y="194" width="38" height="13" rx="2" fill="none" stroke="var(--teal)" stroke-width="1.8"/><rect x="242" y="183" width="38" height="11" rx="2" fill="var(--teal)"/><text x="246" y="191" font-family="IBM Plex Mono,monospace" font-size="8.5" font-weight="500" fill="var(--card)">crack</text><rect x="366" y="199" width="28" height="12" rx="2" fill="none" stroke="var(--teal)" stroke-width="1.8"/><rect x="366" y="188" width="38" height="11" rx="2" fill="var(--teal)"/><text x="370" y="196" font-family="IBM Plex Mono,monospace" font-size="8.5" font-weight="500" fill="var(--card)">spall</text><rect x="178" y="146" width="16" height="26" rx="2" fill="none" stroke="var(--teal)" stroke-width="1.8"/><rect x="178" y="135" width="38" height="11" rx="2" fill="var(--teal)"/><text x="182" y="143" font-family="IBM Plex Mono,monospace" font-size="8.5" font-weight="500" fill="var(--card)">crack</text>
+          <g fill="var(--teal)"><path d="M120 200 c-4.5 -7 -7 -10 -7 -13.6 a7 7 0 1 1 14 0 c0 3.6 -2.5 6.6 -7 13.6Z"/></g>
+          <text x="120" y="240" text-anchor="middle" class="tl">geo-tagged capture</text>
+          <text x="330" y="240" text-anchor="middle" class="tla">CNN detection</text>
+          <text x="24" y="288" class="tl">50+ inspection flights · damage found and located from the air</text>
+        </svg>
+      </div>
+      <div class="feat-body">
+        <h3>UAV bridge inspection
+          <svg class="chev" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="m6 9 6 6 6-6"/></svg>
+        </h3>
+        <p>A custom drone camera rig with geo-tagged capture, plus deep CNNs, that turned a slow manual bridge survey into an instant, repeatable visual assessment.</p>
+        <div class="tags"><span class="tag">UAV</span><span class="tag">CNN</span><span class="tag">geo-tagging</span><span class="tag">data acquisition</span></div>
+      </div>
+    </div>
+    <div class="feat-more"><div class="feat-more-inner">
+      <ul>
+        <li><strong>Custom hardware:</strong> designed and built the camera jig for a custom inspection drone, an image-capturing and geo-tagging rig that held a steady frame rate, took in the onboard sensor inputs, and logged every frame with its location in flight.</li>
+        <li>Built the end-to-end acquisition pipeline: flight planning, image capture with geo-tagging, and custom image stitching over high-resolution geospatial data.</li>
+        <li>Data from 50+ inspection flights; real-time deep CNNs on edge devices improved dynamic risk-detection speed by 25%.</li>
+        <li>Published in Structural Health Monitoring (2021), one of my most-cited papers.</li>
+      </ul>
+      <div class="feat-links">
+        <a href="https://journals.sagepub.com/doi/10.1177/1475921720932384" target="_blank" rel="noopener">SHM paper →</a>
+        <a href="https://github.com/rakehsaleem" target="_blank" rel="noopener">Related code →</a>
+      </div>
+    </div></div>
+  </article>
+  <article class="feat" id="feat-wsn">
+    <div class="feat-head" role="button" tabindex="0" aria-expanded="false">
+      <div class="feat-vis">
+        <svg viewBox="0 0 520 300" aria-hidden="true">
+          <!-- bridge -->
+          <line x1="24" y1="168" x2="496" y2="168" class="lnf" opacity=".5"/>
+          <path d="M40 104 H440" class="ln" stroke-width="2.4"/>
+          <path d="M40 112 H440" class="lnf"/>
+          <rect x="34" y="104" width="12" height="64" rx="2" class="bx"/>
+          <rect x="434" y="104" width="12" height="64" rx="2" class="bx"/>
+          <rect x="146" y="112" width="8" height="56" rx="2" fill="var(--teal)" opacity=".8"/>
+          <rect x="326" y="112" width="8" height="56" rx="2" fill="var(--teal)" opacity=".8"/>
+          <!-- gateway -->
+          <line x1="474" y1="168" x2="474" y2="96" class="lnf"/>
+          <rect x="460" y="74" width="28" height="22" rx="4" class="bxa"/>
+          <path d="M474 74 V58" class="ln"/><circle cx="474" cy="56" r="2.6" fill="var(--teal)"/>
+          <rect x="466" y="81" width="16" height="8" rx="1.5" fill="var(--teal)" opacity=".55"/>
+          <!-- radio links: sleeping nodes faint, the woken node live -->
+          <g class="lnf" stroke-dasharray="3 5" opacity=".45">
+            <path d="M80 90 Q270 20 460 80"/><path d="M190 90 Q330 34 460 82"/><path d="M310 90 Q390 52 460 84"/><path d="M400 90 Q430 72 460 86"/>
+          </g>
+          <path d="M250 88 Q360 36 460 82" class="ln" stroke-dasharray="5 4"/>
+          <!-- leaf nodes -->
+          <g>
+            <rect x="72" y="91" width="16" height="11" rx="2" class="bx"/><rect x="77" y="94" width="6" height="5" fill="var(--faint)" opacity=".6"/>
+            <rect x="182" y="91" width="16" height="11" rx="2" class="bx"/><rect x="187" y="94" width="6" height="5" fill="var(--faint)" opacity=".6"/>
+            <rect x="302" y="91" width="16" height="11" rx="2" class="bx"/><rect x="307" y="94" width="6" height="5" fill="var(--faint)" opacity=".6"/>
+            <rect x="392" y="91" width="16" height="11" rx="2" class="bx"/><rect x="397" y="94" width="6" height="5" fill="var(--faint)" opacity=".6"/>
+            <rect x="241" y="90" width="18" height="12" rx="2" class="bxa"/><rect x="246" y="93" width="8" height="6" fill="var(--teal)"/>
+          </g>
+          <g font-family="IBM Plex Mono,monospace" font-size="9" fill="var(--faint)"><text x="90" y="86">z</text><text x="200" y="86">z</text><text x="320" y="86">z</text><text x="410" y="86">z</text></g>
+          <path d="M241 82 a11 11 0 0 1 18 0" class="ln"/><path d="M236 77 a17 17 0 0 1 28 0" class="ln" opacity=".5"/>
+          <!-- the event under the deck -->
+          <path d="M226 128 l6 -6 6 12 6 -12 6 12 6 -12 6 12 6 -6" class="ln"/>
+          <text x="250" y="152" text-anchor="middle" class="tla">event</text>
+          <line x1="250" y1="158" x2="250" y2="206" class="lnf" stroke-dasharray="2 3"/>
+          <text x="40" y="186" class="tl">leaf nodes, asleep</text>
+          <text x="474" y="186" text-anchor="middle" class="tl">gateway</text>
+          <!-- current draw over time -->
+          <text x="24" y="206" class="tl">current</text>
+          <path d="M228 252 L234 214 H290 L296 252 Z" fill="var(--teal)" opacity=".12"/>
+          <path d="M24 252 H228 L234 214 H290 L296 252 H496" class="ln" stroke-width="1.8"/>
+          <text x="40" y="244" class="tl">sleep &lt; 1 mA</text>
+          <text x="262" y="208" text-anchor="middle" class="tla">wake · sense · send</text>
+          <text x="490" y="244" text-anchor="end" class="tl">back to sleep</text>
+          <text x="24" y="288" class="tl">wakes on vibration, strain, or a timer · months on one battery</text>
+        </svg>
+      </div>
+      <div class="feat-body">
+        <h3>Ultra-low-power wireless sensing for SHM
+          <svg class="chev" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="m6 9 6 6 6-6"/></svg>
+        </h3>
+        <p>A custom trigger board that keeps wireless sensor nodes asleep, drawing under 1 mA, until vibration, strain, or a timer wakes them to measure and report. I took it from schematic to a working sensor network, and it was published in IEEE Sensors Journal (2020).</p>
+        <div class="tags"><span class="tag">PCB design</span><span class="tag">Altium</span><span class="tag">embedded C</span><span class="tag">WSN</span><span class="tag">low-power</span></div>
+      </div>
+    </div>
+    <div class="feat-more"><div class="feat-more-inner">
+      <ul>
+        <li><strong>The problem:</strong> long-term structural monitoring has to catch rare events such as earthquakes, but a node that samples nonstop runs its battery down in days.</li>
+        <li><strong>The board:</strong> three programmable triggers (vibration from an ADXL362 accelerometer; strain through a Wheatstone bridge, amplifier, and comparator; and a real-time-clock timer) feed OR logic into an ATtiny85 microcontroller, which powers up the main sensor node only when an event crosses its threshold.</li>
+        <li><strong>Full hardware cycle:</strong> schematic and PCB layout in Altium, assembly, embedded firmware (Keil µVision, Arduino), and bench debugging, then integration with the commercial Xnode platform in a wireless network of five to six leaf nodes reporting to one gateway.</li>
+        <li><strong>Results:</strong> 0.85 mA while waiting and 0.95 s from event to sensing, validated on a cantilever beam against wired reference sensors. On a 10 Ah battery at a 1% event rate, a node is expected to last about 3,054 hours (over four months), against about three days without the board.</li>
+      </ul>
+      <div class="feat-links">
+        <a href="https://doi.org/10.1109/JSEN.2020.2970710" target="_blank" rel="noopener">IEEE Sensors paper →</a>
+        <a href="https://arxiv.org/abs/1910.07718" target="_blank" rel="noopener">Free preprint →</a>
+      </div>
+    </div></div>
+  </article>
+
 </section>
 
 <main class="wrap" style="padding-bottom:72px">
