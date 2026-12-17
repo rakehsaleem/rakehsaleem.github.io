@@ -1,0 +1,31 @@
+name: Update blog posts
+
+on:
+  schedule:
+    - cron: "47 11 * * *"   # daily, 11:47 UTC
+  workflow_dispatch: {}      # allow manual runs from the Actions tab
+
+permissions:
+  contents: write
+
+jobs:
+  blog:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+
+      - name: Fetch Substack posts
+        run: python3 scripts/blog_posts.py || echo "::warning::Substack feed could not be read; keeping the last good posts"
+
+      - name: Commit if changed
+        run: |
+          git add assets/blog.json
+          if git diff --staged --quiet; then
+            echo "No new posts."
+          else
+            git config user.name "blog-bot"
+            git config user.email "actions@users.noreply.github.com"
+            git commit -m "chore: refresh blog posts"
+            git pull --rebase
+            git push
+          fi

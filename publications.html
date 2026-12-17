@@ -3,10 +3,10 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Publications &amp; Talks | Rakeh Saleem</title>
-<meta name="description" content="Peer-reviewed publications and invited talks by Rakeh Saleem, 11 papers, 340+ citations in Scientific Reports, Structural Health Monitoring, and the Journal of Building Engineering; talks at ETH Zurich and Thornton Tomasetti.">
+<title>Publications, Talks &amp; Writing | Rakeh Saleem</title>
+<meta name="description" content="Peer-reviewed publications and invited talks by Rakeh Saleem, 11 papers, 340+ citations in Scientific Reports, Structural Health Monitoring, and the Journal of Building Engineering; talks at ETH Zurich and Thornton Tomasetti; and blog posts on applied AI.">
 <meta property="og:type" content="website">
-<meta property="og:title" content="Publications &amp; Talks | Rakeh Saleem">
+<meta property="og:title" content="Publications, Talks &amp; Writing | Rakeh Saleem">
 <meta property="og:description" content="Peer-reviewed research on gaze-informed inspection, UAV assessment, and structural health monitoring.">
 <meta property="og:url" content="https://rakehsaleem.github.io/publications.html">
 <meta name="theme-color" content="#B4530A" media="(prefers-color-scheme: light)">
@@ -42,9 +42,9 @@
 </nav>
 
 <div class="page-head">
-  <span class="kicker">Research</span>
-  <h1>Publications &amp; talks</h1>
-  <p>Peer-reviewed work at the intersection of computer vision, human expertise, and infrastructure, plus talks at universities and industry.</p>
+  <span class="kicker">Research &amp; writing</span>
+  <h1>Publications, talks &amp; writing</h1>
+  <p>Peer-reviewed work at the intersection of computer vision, human expertise, and infrastructure, plus talks at universities and industry, and posts on applied AI.</p>
 </div>
 
 <main class="wrap" style="padding-bottom:72px">
@@ -57,6 +57,10 @@
       <button class="tab" role="tab" aria-selected="false" data-panel="panel-talks">
         <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M12 15a4 4 0 0 0 4-4V6a4 4 0 1 0-8 0v5a4 4 0 0 0 4 4Zm7-4a7 7 0 0 1-14 0m7 7v3"/></svg>
         Invited talks
+      </button>
+      <button class="tab" role="tab" aria-selected="false" data-panel="panel-writing">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg>
+        Writing
       </button>
     </div>
   </div>
@@ -115,6 +119,22 @@
       </article>
     </div>
   </div>
+
+  <div class="tab-panel" id="panel-writing" role="tabpanel">
+    <div class="posts" data-blog="6">
+      <a class="post" href="https://rakeh.substack.com/p/why-i-stopped-trusting-llms-with" target="_blank" rel="noopener">
+        <img src="https://substackcdn.com/image/fetch/w_848,c_limit,f_auto,q_auto:good/https%3A%2F%2Fsubstack-post-media.s3.amazonaws.com%2Fpublic%2Fimages%2Ffa727ec4-7ee1-44fd-b95f-70e11205fd44_2720x1530.jpeg" alt="" loading="lazy">
+        <span class="post-body">
+          <span class="title">Why I Stopped Trusting LLMs With Renovation Math (And Built MASON Instead)</span>
+          <span class="excerpt">MASON Build Log #1: How separating visual perception from deterministic Python math eliminates hallucinated costs, drifting quantities, and impossible job-site schedules.</span>
+          <span class="venue">Dec 16, 2026 · 5 min read · Substack</span>
+        </span>
+      </a>
+    </div>
+    <p style="text-align:center;margin-top:28px">
+      <a class="btn" href="https://rakeh.substack.com" target="_blank" rel="noopener">All posts on Substack →</a>
+    </p>
+  </div>
 </main>
 
 <footer>
@@ -131,14 +151,30 @@
 
 <script src="assets/main.js"></script>
 <script>
-document.querySelectorAll('.tab').forEach(function (tab) {
-  tab.addEventListener('click', function () {
-    document.querySelectorAll('.tab').forEach(function (t) { t.classList.remove('active'); t.setAttribute('aria-selected', 'false'); });
-    document.querySelectorAll('.tab-panel').forEach(function (p) { p.classList.remove('active'); });
-    tab.classList.add('active'); tab.setAttribute('aria-selected', 'true');
-    document.getElementById(tab.dataset.panel).classList.add('active');
+/* Tabs; each has its own link: #publications, #talks, #writing */
+(function () {
+  var tabs = document.querySelectorAll('.tab');
+  var HASH = { 'panel-pubs': '#publications', 'panel-talks': '#talks', 'panel-writing': '#writing' };
+  function show(tab) {
+    tabs.forEach(function (t) {
+      var on = t === tab;
+      t.classList.toggle('active', on);
+      t.setAttribute('aria-selected', String(on));
+      document.getElementById(t.dataset.panel).classList.toggle('active', on);
+    });
+  }
+  function fromHash() {
+    tabs.forEach(function (t) { if (HASH[t.dataset.panel] === location.hash) show(t); });
+  }
+  tabs.forEach(function (tab) {
+    tab.addEventListener('click', function () {
+      show(tab);
+      history.replaceState(null, '', HASH[tab.dataset.panel]);
+    });
   });
-});
+  window.addEventListener('hashchange', fromHash);
+  fromHash();
+})();
 
 /* Rebuild the top-5 list live from Scholar data when available */
 (function () {

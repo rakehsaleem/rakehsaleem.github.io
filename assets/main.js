@@ -249,6 +249,53 @@
     .catch(function () { /* keep the static fallback numbers */ });
 })();
 
+/* ---------- latest blog posts (from assets/blog.json) ---------- */
+(function () {
+  var lists = document.querySelectorAll('[data-blog]');
+  if (!lists.length || typeof fetch !== 'function') return;
+  var MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+  function span(cls, text) {
+    var s = document.createElement('span');
+    s.className = cls;
+    s.textContent = text || '';
+    return s;
+  }
+  function card(p) {
+    var a = document.createElement('a');
+    a.className = 'post';
+    a.href = p.url;
+    a.target = '_blank';
+    a.rel = 'noopener';
+    if (p.image) {
+      var img = document.createElement('img');
+      img.alt = '';
+      img.loading = 'lazy';
+      img.onerror = function () { img.remove(); };
+      img.src = p.image;
+      a.appendChild(img);
+    }
+    var d = p.date.split('-');
+    var body = span('post-body');
+    body.appendChild(span('title', p.title));
+    if (p.excerpt) body.appendChild(span('excerpt', p.excerpt));
+    body.appendChild(span('venue', MONTHS[d[1] - 1] + ' ' + Number(d[2]) + ', ' + d[0] +
+      ' · ' + p.minutes + ' min read · Substack'));
+    a.appendChild(body);
+    return a;
+  }
+  fetch('assets/blog.json', { cache: 'no-cache' })
+    .then(function (r) { if (!r.ok) throw 0; return r.json(); })
+    .then(function (d) {
+      if (!d.posts || !d.posts.length) return;
+      lists.forEach(function (list) {
+        var cards = d.posts.slice(0, Number(list.getAttribute('data-blog'))).map(card);
+        list.textContent = '';
+        cards.forEach(function (c) { list.appendChild(c); });
+      });
+    })
+    .catch(function () { /* static post stays */ });
+})();
+
 /* ---------- masthead typewriter ("currently ...") ---------- */
 (function () {
   var el = document.getElementById('typeLine');

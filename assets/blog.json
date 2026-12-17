@@ -1,0 +1,12 @@
+{
+  "posts": [
+    {
+      "title": "Why I Stopped Trusting LLMs With Renovation Math (And Built MASON Instead)",
+      "url": "https://rakeh.substack.com/p/why-i-stopped-trusting-llms-with",
+      "excerpt": "MASON Build Log #1: How separating visual perception from deterministic Python math eliminates hallucinated costs, drifting quantities, and impossible job-site schedules.",
+      "date": "2026-12-16",
+      "minutes": 5,
+      "image": "https://substackcdn.com/image/fetch/w_848,c_limit,f_auto,q_auto:good/https%3A%2F%2Fsubstack-post-media.s3.amazonaws.com%2Fpublic%2Fimages%2Ffa727ec4-7ee1-44fd-b95f-70e11205fd44_2720x1530.jpeg"
+    }
+  ]
+}
