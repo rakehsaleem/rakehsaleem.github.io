@@ -226,6 +226,7 @@
       });
       k0 = Math.max(W * 0.36, half + 56) / PY;
       cam.deckY = H - 96;
+      k0 = Math.min(k0, (cam.deckY - 46) / (TOP + 4));     // pylon tops stay clear of the nav
     }
     cam.D = 190; cam.f = k0 * cam.D; cam.cx = W / 2; cam.cy0 = cam.deckY + camber(0) * k0; cam.mob = mob;
   }
