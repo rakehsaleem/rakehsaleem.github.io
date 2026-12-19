@@ -46,32 +46,11 @@
 <div class="hero-shell">
   <div class="hero-bg" aria-hidden="true">
     <div class="hero-bg-inner" id="heroBgInner">
-      <img src="assets/hero-bg.jpg" alt="" onerror="this.remove()" onload="var f=document.getElementById('fallbackArt'); if(f) f.remove()">
-      <svg id="fallbackArt" class="fallback-art" viewBox="0 0 1200 300" preserveAspectRatio="xMidYMax slice" fill="none">
-      <!-- Sunshine Skyway-inspired cable-stayed bridge line art -->
-      <line x1="0" y1="252" x2="1200" y2="252" stroke="var(--teal)" stroke-width="1.4" opacity=".5"/>
-      <path d="M0 250 Q 300 246 470 220 Q 600 200 730 220 Q 900 246 1200 250" stroke="var(--teal)" stroke-width="2" opacity=".55"/>
-      <line x1="470" y1="220" x2="470" y2="96" stroke="var(--teal)" stroke-width="2.4" opacity=".6"/>
-      <line x1="730" y1="220" x2="730" y2="96" stroke="var(--teal)" stroke-width="2.4" opacity=".6"/>
-      <g stroke="var(--teal)" stroke-width="1" opacity=".4">
-        <line x1="470" y1="100" x2="352" y2="238"/><line x1="470" y1="112" x2="382" y2="234"/><line x1="470" y1="124" x2="410" y2="230"/><line x1="470" y1="136" x2="434" y2="226"/>
-        <line x1="470" y1="100" x2="588" y2="212"/><line x1="470" y1="112" x2="562" y2="214"/><line x1="470" y1="124" x2="536" y2="216"/><line x1="470" y1="136" x2="512" y2="218"/>
-        <line x1="730" y1="100" x2="612" y2="212"/><line x1="730" y1="112" x2="638" y2="214"/><line x1="730" y1="124" x2="664" y2="216"/><line x1="730" y1="136" x2="688" y2="218"/>
-        <line x1="730" y1="100" x2="848" y2="238"/><line x1="730" y1="112" x2="818" y2="234"/><line x1="730" y1="124" x2="790" y2="230"/><line x1="730" y1="136" x2="766" y2="226"/>
-      </g>
-      <g fill="var(--teal)" opacity=".35">
-        <circle cx="470" cy="92" r="3"/><circle cx="730" cy="92" r="3"/>
-      </g>
-      <!-- drone -->
-      <g stroke="var(--teal)" stroke-width="1.6" opacity=".55">
-        <line x1="180" y1="70" x2="204" y2="70"/><line x1="186" y1="62" x2="180" y2="70"/><line x1="198" y1="62" x2="204" y2="70"/>
-        <circle cx="183" cy="60" r="5" fill="none"/><circle cx="201" cy="60" r="5" fill="none"/>
-      </g>
-      <path d="M192 78 L 192 96 L 250 180" stroke="var(--teal)" stroke-width="1" stroke-dasharray="2 5" opacity=".4"/>
-      </svg>
+      <img src="assets/hero-bg.jpg" alt="" onerror="this.remove()">
     </div>
   </div>
   <section class="mast">
+    <canvas id="heroScan" aria-hidden="true"></canvas>
     <h1 class="mast-name">Rakeh Saleem</h1>
     <p class="mast-sub">Machine Learning &amp; AI Engineer<span class="sep">|</span>Applied Scientist<span class="sep">|</span>Computer Vision<span class="sep">|</span>PhD</p>
     <p class="mast-now">currently <span class="type" id="typeLine"></span><span class="caret">|</span></p>
@@ -278,5 +257,6 @@
 </footer>
 
 <script src="assets/main.js"></script>
+<script src="assets/hero-scan.js"></script>
 </body>
 </html>

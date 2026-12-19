@@ -45,6 +45,7 @@ a{color:inherit;text-decoration:none}
 
 /* Masthead — full-width statement above the intro */
 .mast{position:relative;z-index:1;text-align:center;padding:88px 24px 64px}
+#heroScan{position:absolute;inset:0;width:100%;height:100%;z-index:-1;pointer-events:none;-webkit-mask-image:linear-gradient(to bottom,transparent 0,#000 14%,#000 78%,transparent 100%);mask-image:linear-gradient(to bottom,transparent 0,#000 14%,#000 78%,transparent 100%)}
 .mast-name{font-family:'Space Grotesk',sans-serif;font-size:clamp(46px,8vw,86px);font-weight:600;letter-spacing:-0.02em;line-height:1.05}
 .mast-sub{font-size:clamp(15px,2vw,19px);font-weight:500;color:var(--ink);opacity:.85;margin-top:16px}
 .mast-sub .sep{color:var(--teal);opacity:.7;margin:0 6px}
