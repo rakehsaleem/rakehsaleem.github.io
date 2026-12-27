@@ -1,37 +1,20 @@
-/* Rakeh Saleem, homepage masthead background: four living scenes
+/* Rakeh Saleem, homepage masthead background: bridge inspection
    Self-contained: add this file to assets/ and one line to index.html, right
    after main.js:   <script src="assets/scenes.js"></script>
-   It creates its own canvas and scene switcher inside <section class="mast">,
-   adds its own CSS, and hides the old line-art bridge. Nothing else changes.
-   To remove it, delete that one line.
+   It creates its own canvas inside <section class="mast">, adds its own CSS,
+   and hides the old line-art bridge. To remove it, delete that one line.
 
-   The scenes rotate with a cross-fade (the switcher under the button lets a
-   visitor jump between them):
-     1 inspection   a point-cloud bridge; a modelled drone flies a real
-                    inspection route, its gimbal tracking each element, and
-                    damage, live load and strain are detected along the way
-     2 agents       MASON on a floor plan (with a 360° orbit after the redesign): an agent scans it into a point
-                    cloud, a critic marks load-bearing walls, the designer
-                    removes a partition (red) and adds an island or
-                    peninsula (copper), code prices it, OR-Tools schedules
-                    it, a human approves
-     3 forecasting  a weekly demand series scrolls past "today" with a
-                    50/80/95% probability fan; each new actual is scored
-                    against its forecast (copper inside, red anomaly outside),
-                    with a running backtest of coverage and MAPE
-     4 models       knowledge distillation you can watch: the same crack photo
-                    goes to a gaze-trained ViT teacher and a small RGB-only
-                    student; the student's attention converges on the
-                    teacher's, it gives the same answer, and it flies
+   A point-cloud cable-stayed bridge; a modelled drone flies a real
+   inspection route, its gimbal tracking each element, and damage, live load
+   and strain are detected along the way.
 
-   Start on a specific scene with a link like  ?focus=agents
-   (inspection | agents | forecasting | models; also accepts mason, fde,
-   forecast, ml, research, distillation, bridge, cv).
+   Three more scenes (agents, forecasting, models) and a scene switcher
+   lived here until Dec 2026. They are kept in git under the tag
+   scenes-four-v1:   git show scenes-four-v1:assets/scenes.js
 
    Colors come from the site's CSS variables, so light/dark just works.
-   Pauses when scrolled away or the tab is hidden; reduced-motion users get a
-   still frame of each scene (no auto-rotation); slower machines automatically
-   get a lighter point cloud. */
+   Pauses when scrolled away or the tab is hidden; reduced-motion users get
+   one still frame; slower machines automatically get a lighter point cloud. */
 (function () {
   /* ---------- set itself up: canvas, styles, retire the old line art ---------- */
   var mast = document.querySelector('.mast');
@@ -43,28 +26,20 @@
   if (!document.getElementById('heroScanCSS')) {
     var css = document.createElement('style'); css.id = 'heroScanCSS';
     css.textContent =
-      '.mast.has-scan{padding-bottom:300px}' +
+      '.mast.has-scan{padding-bottom:150px}' +
       '.mast.has-scan #heroScan{position:absolute;inset:0;width:100%;height:100%;z-index:-2;pointer-events:none;' +
         '-webkit-mask-image:linear-gradient(to bottom,#000 82%,transparent);mask-image:linear-gradient(to bottom,#000 82%,transparent)}' +
       '.mast.has-scan::after{content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;' +
         'background:radial-gradient(ellipse 36% 44% at 50% 40%,color-mix(in srgb,var(--paper) 90%,transparent) 0%,color-mix(in srgb,var(--paper) 60%,transparent) 55%,transparent 100%)}' +
       '.hero-shell .hero-bg-inner img,.hero-shell #fallbackArt{display:none}' +
-      '.mast.has-scan .scene-nav{position:absolute;left:50%;bottom:12px;transform:translateX(-50%);display:flex;gap:3px;z-index:2;padding:3px;border-radius:999px;' +
-        'background:color-mix(in srgb,var(--card) 72%,transparent);border:1px solid var(--line);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px)}' +
-      '.mast.has-scan .scene-nav button{position:relative;font:500 11px "IBM Plex Mono",ui-monospace,monospace;letter-spacing:.03em;color:var(--muted);' +
-        'background:transparent;border:0;border-radius:999px;padding:5px 11px;cursor:pointer;overflow:hidden;transition:color .2s,background .2s}' +
-      '.mast.has-scan .scene-nav button:hover{color:var(--ink)}' +
-      '.mast.has-scan .scene-nav button.on{color:var(--teal);background:color-mix(in srgb,var(--tint) 85%,transparent)}' +
-      '.mast.has-scan .scene-nav .bar{position:absolute;left:11px;right:11px;bottom:2px;height:1.5px;background:var(--teal);opacity:.75;transform:scaleX(0);transform-origin:left}' +
-      '@media (max-width:760px){.mast.has-scan .scene-nav button{font-size:10px;padding:4px 7px}.mast.has-scan .scene-nav .bar{left:7px;right:7px}}' +
-      '@media (max-width:760px){.mast.has-scan{padding-bottom:236px}' +
+      '@media (max-width:760px){.mast.has-scan{padding-bottom:110px}' +
         '.mast.has-scan::after{background:linear-gradient(to bottom,color-mix(in srgb,var(--paper) 85%,transparent) 0%,color-mix(in srgb,var(--paper) 70%,transparent) 60%,transparent 74%)}}';
     document.head.appendChild(css);
   }
   var ctx = cv.getContext('2d');
   var root = document.documentElement;
   var reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-  var MONO = '"IBM Plex Mono", ui-monospace, monospace', SANS = 'Inter, system-ui, sans-serif';
+  var MONO = '"IBM Plex Mono", ui-monospace, monospace';
   var DENSE = window.innerWidth >= 760 ? 1 : 0.6;           // phones: ~40% fewer points
 
   /* ---------- colors from the site's CSS variables ---------- */
@@ -73,7 +48,6 @@
   function readColors() {
     var s = getComputedStyle(root);
     ['paper', 'card', 'tint', 'ink', 'faint', 'muted', 'line', 'teal', 'teal-bright'].forEach(function (k) { rgb[k] = hex(s.getPropertyValue('--' + k)); });
-    rgb.red = hex(isDark() ? '#FF6B80' : '#C0263F');           // "removed" / "at risk" (the site has no red of its own)
   }
   function rgba(k, a) { var c = rgb[k]; return 'rgba(' + c[0] + ',' + c[1] + ',' + c[2] + ',' + a.toFixed(3) + ')'; }
   function mix(k1, k2, t, a) {
@@ -250,7 +224,7 @@
     return { faces: body, head: F, pivot: [1.12, -0.66, 0], lensTip: [0.46, 0, 0], motors: M };
   })();
 
-  /* ---------- layout: measure the text column, give each scene its camera ---------- */
+  /* ---------- layout: keep the pylons outside the text column ---------- */
   var W = 0, H = 0, DPR = 1, cam = {}, BR = {}, SH = {};
   function layout() {
     var r = mast.getBoundingClientRect();
@@ -264,15 +238,13 @@
       var cr = el.getBoundingClientRect();
       half = Math.max(half, Math.abs(cr.left - r.left - W / 2), Math.abs(cr.right - r.left - W / 2));
     });
-    SH.mob = mob; SH.half = half; SH.wing = W / 2 - half - 36;
-    var btn = mast.querySelector('.btn');                     // the scenes that sit under the button need its bottom edge
-    SH.btnB = btn ? btn.getBoundingClientRect().bottom - r.top : H - 250;
-    SH.chipsB = chips ? chips.getBoundingClientRect().bottom - r.top : SH.btnB - 60;
-    if (mob) { k0 = (W * 0.40) / PY; deckY = H - 84; }
-    else { k0 = Math.max(W * 0.36, half + 56) / PY; deckY = H - 132; }
-    SH.k0 = k0;
+    SH.mob = mob;
+    if (mob) { k0 = (W * 0.40) / PY; deckY = H - 50; }
+    else {
+      k0 = Math.max(W * 0.36, half + 56) / PY; deckY = H - 96;
+      k0 = Math.min(k0, (deckY - 46) / (TOP + 4));          // pylon tops stay clear of the nav
+    }
     BR.D = 190; BR.f = k0 * BR.D; BR.cx = W / 2; BR.cy0 = deckY + camber(0) * k0;
-    AG.layout(); FC.layout(); MD.layout();
   }
 
   var mouse = { x: 0.5, y: 0.5 }, sm = { x: 0.5, y: 0.5 };
@@ -306,7 +278,7 @@
   var seen = new Float32Array(N).fill(-1e9);                // when the camera last saw each point
   var heading = 0.42, hudLabel = '', hudT = 0;
   var SCAN_R = 3.6, TRAIL = 8000;
-  var bins = { w: [], r: [], s: [], h: [], d: [], g: [], s2: {} };
+  var bins = { w: [], r: [], s: [], h: [], d: [], g: [] };
   function bin(store, x, y, r, a) { var lv = Math.max(1, Math.min(16, Math.round(a * 16))); (store[lv] || (store[lv] = [])).push(x, y, r); }
   function flush(store, key) {
     for (var lv = 1; lv <= 16; lv++) {
@@ -317,7 +289,7 @@
     }
   }
 
-  var DRONE_S = 1.95;                                         // drone size in world units (the models scene shrinks it)
+  var DRONE_S = 1.95;                                         // drone size in world units
   var gPan = 0, gTilt = -0.6;                                 // gimbal angles, eased like a stabilized gimbal
   function droneFrame(t, pos, heading) {
     var pitch = -0.09, roll = 0.06 + Math.sin(t * 0.0017) * 0.04, yaw = heading, S = DRONE_S;
@@ -563,562 +535,29 @@
     });
   }
 
-  /* =====================================================================
-     Shared helpers for the other three scenes
-     ===================================================================== */
-  function clamp01(v) { return v < 0 ? 0 : v > 1 ? 1 : v; }
-  function ease(u) { u = clamp01(u); return u * u * (3 - 2 * u); }
-  function win(lt, a, b, fadeIn, fadeOut) {                   // 0..1 envelope for a phase [a, b]
-    if (lt < a || lt > b) return 0;
-    return Math.min(clamp01((lt - a) / (fadeIn || 300)), clamp01((b - lt) / (fadeOut || 300)));
-  }
-  function hash(a, b) { var s = Math.sin(a * 127.1 + b * 311.7) * 43758.5453; return s - Math.floor(s); }
   function setCam(o, yaw, pitch) {
     cam.D = o.D; cam.f = o.f; cam.cx = o.cx; cam.cy0 = o.cy0; cam.mob = SH.mob;
     cam.c = Math.cos(yaw); cam.s = Math.sin(yaw); cam.cp = Math.cos(pitch); cam.sp = Math.sin(pitch);
   }
-  function roundRect(x, y, w, h, r) {
-    ctx.beginPath(); ctx.moveTo(x + r, y); ctx.lineTo(x + w - r, y); ctx.quadraticCurveTo(x + w, y, x + w, y + r);
-    ctx.lineTo(x + w, y + h - r); ctx.quadraticCurveTo(x + w, y + h, x + w - r, y + h); ctx.lineTo(x + r, y + h);
-    ctx.quadraticCurveTo(x, y + h, x, y + h - r); ctx.lineTo(x, y + r); ctx.quadraticCurveTo(x, y, x + r, y); ctx.closePath();
-  }
-  // a labelled pill/card; on = 0..1 how "active" it is
-  function card(x, y, w, h, title, sub, on, lt) {
-    var dk = isDark();
-    roundRect(x, y, w, h, Math.min(12, h / 2));
-    ctx.fillStyle = on > 0.05 ? mix('card', 'tint', 0.35 + 0.65 * on, 0.92) : rgba('card', dk ? 0.7 : 0.82);
-    ctx.fill();
-    ctx.strokeStyle = on > 0.05 ? rgba('teal', 0.35 + 0.6 * on) : rgba('muted', 0.35); ctx.lineWidth = 1.2; ctx.stroke();
-    var dot = on > 0.05 ? 0.5 + 0.5 * Math.sin(lt * 0.012) : 0;
-    ctx.fillStyle = on > 0.05 ? rgba('teal', 0.4 + 0.6 * dot * on) : rgba('faint', 0.6);
-    ctx.beginPath(); ctx.arc(x + 12, y + 15, 3.2, 0, 7); ctx.fill();
-    ctx.textAlign = 'left'; ctx.textBaseline = 'alphabetic';
-    ctx.font = '600 12px ' + SANS; ctx.fillStyle = rgba('ink', on > 0.05 ? 0.95 : 0.7); ctx.fillText(title, x + 22, y + 19);
-    if (sub) { ctx.font = '500 10px ' + MONO; ctx.fillStyle = rgba(on > 0.05 ? 'teal' : 'muted', on > 0.05 ? 0.95 : 0.75); ctx.fillText(sub, x + 22, y + 33); }
-  }
-  function tag(x, y, text, a, align, key) {                   // small label with a filled background (copper unless keyed)
-    ctx.font = '500 10.5px ' + MONO; ctx.textBaseline = 'alphabetic';
-    var tw = ctx.measureText(text).width + 12, x0 = align === 'center' ? x - tw / 2 : align === 'right' ? x - tw : x;
-    x0 = Math.max(6, Math.min(W - 6 - tw, x0));               // never clipped by the screen edge
-    ctx.fillStyle = rgba(key || 'teal', a); ctx.fillRect(x0, y - 12, tw, 16);
-    ctx.fillStyle = rgba('paper', a); ctx.textAlign = 'left'; ctx.fillText(text, x0 + 6, y);
-  }
-  function note(x, y, text, a, align, key) {                  // plain mono text
-    ctx.font = '500 10.5px ' + MONO; ctx.textBaseline = 'alphabetic'; ctx.textAlign = align || 'left';
-    ctx.fillStyle = rgba(key || 'muted', a); ctx.fillText(text, x, y); ctx.textAlign = 'left';
-  }
-  function bez(p0, p1, p2, p3, u) {
-    var v = 1 - u;
-    return [v * v * v * p0[0] + 3 * v * v * u * p1[0] + 3 * v * u * u * p2[0] + u * u * u * p3[0],
-            v * v * v * p0[1] + 3 * v * v * u * p1[1] + 3 * v * u * u * p2[1] + u * u * u * p3[1]];
-  }
-  function packetStream(from, to, lt, a, b, n, key, bow) {    // dots travelling from one screen point to another
-    if (lt < a || lt > b + 900) return;
-    var c1 = [from[0] + (to[0] - from[0]) * 0.4, from[1] - (bow || 30)], c2 = [from[0] + (to[0] - from[0]) * 0.6, to[1] - (bow || 30)];
-    ctx.strokeStyle = rgba('teal', 0.18 * win(lt, a, b + 900, 300, 600)); ctx.lineWidth = 1; ctx.setLineDash([2, 5]);
-    ctx.beginPath(); ctx.moveTo(from[0], from[1]); ctx.bezierCurveTo(c1[0], c1[1], c2[0], c2[1], to[0], to[1]); ctx.stroke(); ctx.setLineDash([]);
-    for (var i = 0; i < n; i++) {
-      var st = a + (b - a) * i / n, u = (lt - st) / 900;
-      if (u < 0 || u > 1) continue;
-      var p = bez(from, c1, c2, to, ease(u));
-      ctx.fillStyle = rgba(key || 'teal', 0.9 * Math.sin(Math.PI * u) + 0.1);
-      ctx.beginPath(); ctx.arc(p[0], p[1], 2.6, 0, 7); ctx.fill();
-    }
-  }
-
-  /* =====================================================================
-     Scene 2 · AGENTS — MASON on a real floor plan. The vision agent scans
-     the plan into a point cloud, the structural critic marks which walls
-     carry load and which can go, the design agent removes a partition
-     (red) and adds an island or peninsula and counters (copper), code
-     prices it, the solver schedules it, a human approves.
-     Plan coordinates: px 0..20 m across, py 0..12 m deep, kitchen at the
-     front (near the viewer); walls are cut at 1.2 m like an architect's plan.
-     ===================================================================== */
-  var AG = (function () {
-    var DUR = 20000, loop = -1, view = {};
-    var PTS = (function () {
-      var a = [], d = DENSE;
-      function add(px, py, y, t) { a.push(px - 10, y, py - 6, t, Math.random()); }
-      function wall(x1, y1, x2, y2, t, gaps, hgt) {
-        var L = Math.hypot(x2 - x1, y2 - y1), n = Math.round(L * d / 0.12), nx = -(y2 - y1) / L, ny = (x2 - x1) / L, Hh = hgt || 1.2;
-        for (var i = 0; i <= n; i++) {
-          var u = i / n, al = u * L, skip = false;
-          if (gaps) gaps.forEach(function (g) { if (al >= g[0] && al <= g[1]) skip = true; });
-          if (skip) continue;
-          var px = x1 + (x2 - x1) * u, py = y1 + (y2 - y1) * u;
-          for (var h = 0; h <= Hh + 1e-6; h += 0.24 / d) { add(px + nx * 0.1, py + ny * 0.1, h, t); add(px - nx * 0.1, py - ny * 0.1, h, t); }
-          add(px, py, Hh, t);
-        }
-      }
-      function block(x0, y0, x1, y1, h, t) {                    // a cabinet run / island: top + all four sides
-        var st = 0.17 / d, X, Y, Z;
-        for (X = x0; X <= x1 + 1e-6; X += st) for (Y = y0; Y <= y1 + 1e-6; Y += st) add(X, Y, h, t);
-        for (X = x0; X <= x1 + 1e-6; X += st) for (Z = 0; Z < h; Z += st) { add(X, y0, Z, t); add(X, y1, Z, t); }
-        for (Y = y0; Y <= y1 + 1e-6; Y += st) for (Z = 0; Z < h; Z += st) { add(x0, Y, Z, t); add(x1, Y, Z, t); }
-      }
-      function frame(x0, y0, x1, y1, h, t) {                    // furniture: just its outline
-        var s = 0.18 / d, X, Y, Z;
-        for (X = x0; X <= x1; X += s) { add(X, y0, h, t); add(X, y1, h, t); }
-        for (Y = y0; Y <= y1; Y += s) { add(x0, Y, h, t); add(x1, Y, h, t); }
-        [[x0, y0], [x1, y0], [x0, y1], [x1, y1]].forEach(function (c) { for (Z = 0; Z < h; Z += s) add(c[0], c[1], Z, t); });
-      }
-      var X, Y;
-      for (X = 0.2; X < 20; X += 0.4 / d) for (Y = 0.2; Y < 12; Y += 0.4 / d) add(X, Y, 0, 0);   // floor
-      // types: 8 exterior, 1 load-bearing, 2 partition kept, 3 partition removed, 4 furniture, 5 counters, 6 island (A), 7 peninsula (B)
-      wall(0, 0, 20, 0, 8, null, 0.45);                       // front exterior, cut low so the kitchen shows
-      wall(20, 0, 20, 12, 8, null, 0.9); wall(0, 12, 20, 12, 8, [[9, 10.6]], 0.9); wall(0, 0, 0, 12, 8, null, 0.9);
-      wall(7, 0, 7, 6, 3);                                    // kitchen | living partition: removable
-      wall(0, 6, 1.5, 6, 2); wall(1.5, 6, 2.5, 6, 3); wall(4, 6, 5, 6, 3); wall(5, 6, 7, 6, 2);   // doorway widened
-      wall(7, 6, 7, 12, 1, [[2, 3.3]]);                       // dining | living: carries the floor above
-      wall(14, 0, 14, 12, 1, [[3, 4.1], [9, 10.1]]);
-      wall(14, 7, 20, 7, 2);
-      frame(9, 9.4, 12.6, 10.5, 0.8, 4); frame(16, 1, 19.4, 4.6, 0.55, 4); frame(17, 10.4, 19.7, 11.7, 0.55, 4); frame(2, 8, 5, 10.4, 0.75, 4);
-      block(0.25, 0.9, 0.85, 5.4, 0.9, 5); block(0.9, 0.3, 5.4, 0.9, 0.9, 5);
-      block(5.6, 2.4, 8.8, 3.5, 0.9, 6);
-      block(4.5, 0.9, 5.4, 4.3, 0.9, 7);
-      return new Float32Array(a);
-    })();
-    var OPT = [
-      { name: 'option A · open kitchen + island', add: '+ island', at: [-2.8, -3], cost: [['demo + haul', '$1.8k'], ['electrical', '$2.1k'], ['island + counters', '$9.4k']], total: '$13.3k', days: '9 days' },
-      { name: 'option B · open kitchen + peninsula', add: '+ peninsula', at: [-5.1, -3.4], cost: [['demo + haul', '$1.8k'], ['electrical', '$1.6k'], ['peninsula + counters', '$7.9k']], total: '$11.3k', days: '8 days' }
-    ];
-
-    function layoutAgents() {
-      var side = SH.wing >= 170 ? 'wing' : (!SH.mob && W >= 900 ? 'band' : 'none');
-      view.side = side;
-      var cw = side === 'wing' ? Math.min(210, SH.wing) : 196;
-      view.cw = cw;
-      if (side === 'wing') { view.lx = Math.max(18, W / 2 - SH.half - 36 - cw); view.rx = W / 2 + SH.half + 36; view.y0 = H * 0.24; view.gap = 58; }
-      else { view.lx = 18; view.rx = W - 18 - cw; view.y0 = H - 312; view.gap = 52; }
-      view.availW = side === 'band' ? W - 2 * (cw + 30) : side === 'wing' ? Math.min(W * 0.56, W - 2 * (cw + 60)) : W * 0.96;
-      view.front = H - (side === 'none' ? 64 : 60);
-      view.availH = view.front - (SH.btnB - (side === 'none' ? -10 : 26));   // the back edge may tuck behind the button
-      view.plan = { D: 170, f: 170, cx: W / 2, cy0: view.front };
-    }
-
-    function draw(lt) {
-      var o = OPT[((loop % 2) + 2) % 2], opt = ((loop % 2) + 2) % 2;
-      // a corner view that drifts; right after the renovation the camera makes one full orbit
-      var orb = clamp01((lt - 10500) / 3200), spin = 2 * Math.PI * (orb * orb * (3 - 2 * orb));
-      var yaw = 0.42 + Math.sin(lt * 0.00012) * 0.06 + (sm.x - 0.5) * 0.12 + spin, pitch = 0.52 + (sm.y - 0.5) * 0.05;
-      var ac = Math.abs(Math.cos(yaw)), as = Math.abs(Math.sin(yaw)), wid = 20 * ac + 12 * as, dep = 20 * as + 12 * ac;
-      var kf = Math.min(view.availW / (wid + 1), view.availH / (dep * Math.sin(pitch) + 1.2 * Math.cos(pitch) + 0.5), 40);
-      view.plan.f = kf * 170; view.plan.cy0 = view.front - dep / 2 * Math.sin(pitch) * kf;
-      setCam(view.plan, yaw, -pitch);
-      var still = 1 - win(lt, 10500, 13700, 250, 350);           // labels step aside while the camera orbits
-      var lc = view.lx, rc = view.rx, cw = view.cw, y0 = view.y0, gp = view.gap;
-      var anchor = view.side === 'none' ? (project(-6, 3, -2) || [W / 2, H - 120]) : [lc + cw, y0 + 2 * gp + 21];
-      var sweep = -10.4 + 21 * ease((lt - 200) / 2800), crit = clamp01((lt - 3200) / 500), rmv = clamp01((lt - 6600) / 1600);
-      var dissolve = clamp01((lt - 18600) / 1300);
-      var B = bins.s2, KEYS = ['faint', 'muted', 'ink', 'red', 'teal'];
-      KEYS.forEach(function (k) { if (B[k]) B[k].length = 0; });
-      for (var i = 0; i < PTS.length; i += 5 * STRIDE) {
-        var x = PTS[i], y = PTS[i + 1], z = PTS[i + 2], t = PTS[i + 3], j = PTS[i + 4];
-        if (x > sweep) continue;
-        var key = 'muted', a = 0.6, r = 1.3, yy = y, fly = -1;
-        if (t === 0) { key = 'faint'; a = 0.7; r = 1.1; }
-        else if (t === 1) { key = crit > 0 ? 'ink' : 'muted'; a = 0.5 + 0.28 * crit; r = 1.35; }
-        else if (t === 8) { a = 0.42 + 0.1 * crit; r = 1.2; }
-        else if (t === 2) { a = 0.62; }
-        else if (t === 3) {
-          if (lt < 3200) a = 0.62;
-          else if (rmv <= 0) { key = 'red'; a = 0.5 + 0.45 * (0.5 + 0.5 * Math.sin(lt * 0.008)) * crit + 0.05; r = 1.45; }
-          else { key = 'red'; var kk = clamp01(rmv * 1.5 - j * 0.5); yy = y + kk * 2.6 * (0.4 + j); a = Math.max(0.07, 0.9 * (1 - kk)); }
-        }
-        else if (t === 4) { a = 0.42; r = 1.15; }
-        else {
-          if ((t === 6 && opt !== 0) || (t === 7 && opt !== 1)) continue;
-          var st = (t === 5 ? 7600 : 7200) + j * 1900, u = (lt - st) / 900;
-          if (u <= 0) continue;
-          key = 'teal'; a = 0.92; r = 1.55; if (u < 1) fly = ease(u);
-        }
-        var p = project(x, yy, z); if (!p) continue;
-        var sx = p[0], sy = p[1];
-        if (fly >= 0) { sx = anchor[0] + (p[0] - anchor[0]) * fly + (1 - fly) * (j - 0.5) * 50; sy = anchor[1] + (p[1] - anchor[1]) * fly + (1 - fly) * (hash(i, 5) - 0.5) * 50; }
-        if (dissolve > 0) { sy -= dissolve * 34 * (0.3 + j); a *= 1 - dissolve; }
-        var near = clamp01((cam.D + 10 - p[3]) / 20);
-        bin(B[key] || (B[key] = []), sx, sy, r * (0.85 + 0.3 * near), a);
-      }
-      KEYS.forEach(function (k) { if (B[k]) flush(B[k], k); });
-      var fade = 1 - dissolve;
-
-      if (lt < 3200) {                                          // the scan plane
-        var s0 = project(sweep, 0, -6.2), s1 = project(sweep, 0, 6.2), s2 = project(sweep, 1.8, 6.2), s3 = project(sweep, 1.8, -6.2);
-        if (s0 && s1 && s2 && s3) {
-          var sa = win(lt, 200, 3200, 300, 300);
-          ctx.fillStyle = rgba('teal', 0.08 * sa); ctx.beginPath(); ctx.moveTo(s0[0], s0[1]); ctx.lineTo(s1[0], s1[1]); ctx.lineTo(s2[0], s2[1]); ctx.lineTo(s3[0], s3[1]); ctx.closePath(); ctx.fill();
-          ctx.strokeStyle = rgba('teal', 0.85 * sa); ctx.lineWidth = 1.5; ctx.beginPath(); ctx.moveTo(s0[0], s0[1]); ctx.lineTo(s1[0], s1[1]); ctx.stroke();
-        }
-      }
-      // room names on the floor
-      var rl = 0.62 * clamp01((lt - 2600) / 600) * fade * still;
-      if (rl > 0 && !SH.mob) {
-        [[rmv > 0.5 ? 'open kitchen' : 'kitchen', -6.2, -3.4], [rmv > 0.5 ? '' : 'living', 0.5, -2], ['dining', -6.5, 3.8], ['bedroom', 7, -2.4], ['bath', 7, 3.6]].forEach(function (q) {
-          var p = project(q[1], 0, q[2]); if (p && q[0]) note(p[0], p[1] + 4, q[0], rl, 'center', 'muted');
-        });
-      }
-      // what the critic found, what the designer changed
-      var pD = project(4, 1.7, -4.6), pA = project(-3, 1.7, -0.9), pAdd = project(o.at[0], 1.6, o.at[1]), pC = project(-7.4, 1.6, -5.6);
-      var tk = win(lt, 3700, 18400, 300, 400) * fade * still;
-      if (pD && tk > 0) tag(pD[0], pD[1], 'load-bearing · keep', tk, 'center', 'ink');
-      var ta = win(lt, 3900, 7200, 300, 300);
-      if (pA && ta > 0) tag(pA[0], pA[1], 'partition · removable', ta, 'center', 'red');
-      var tr = win(lt, 7200, 11000, 0, 400);
-      if (pA && tr > 0) tag(pA[0], pA[1], '− partition', tr, 'center', 'red');
-      var tn = win(lt, 8600, 15800, 300, 400) * still;
-      if (pAdd && tn > 0) tag(pAdd[0], pAdd[1] + 2, o.add, tn, 'center');
-      if (pC && tn > 0 && !SH.mob) tag(pC[0], pC[1] + 2, '+ counters', win(lt, 9200, 15800, 300, 400) * still, 'center');
-      var ok = clamp01((lt - 16400) / 400) * fade, pc = project(0, 2.4, 0.5);
-      if (pc && ok > 0) tag(pc[0], pc[1], 'approved ✓ · ' + o.name.split(' · ')[0], ok, 'center');
-      if (!SH.mob && view.side !== 'none') { var pl = project(10, 0, -6); if (pl) note(lc + 4, y0 + 3 * gp + 6, o.name, 0.85 * clamp01((lt - 6600) / 800) * fade, 'left', 'teal'); }
-
-      if (view.side === 'none') {                                // phones: the plan and a caption
-        var ph = lt < 3200 ? 'an agent scans the floor plan' : lt < 6600 ? 'a critic finds the load-bearing walls' : lt < 10400 ? 'redesign: red removed, copper added' : lt < 15600 ? 'code prices it, a solver schedules it' : 'a human approves';
-        note(W / 2, H - 46, ph, 0.9 * clamp01(lt / 600) * fade, 'center', 'teal');
-        return;
-      }
-      // left: the agents that read, check and draft
-      var A = [['vision agent', 'reads the floor plan', 200, 3200], ['structural critic', 'finds the load paths', 3200, 6600], ['design agent', 'drafts the layout', 6400, 10400]];
-      A.forEach(function (ag, k) { card(lc, y0 + k * gp, cw, 42, ag[0], ag[1], win(lt, ag[2], ag[3], 250, 400), lt); });
-      var planC = project(-2, 0.6, -1) || [W / 2, H - 150];
-      packetStream([lc + cw, y0 + gp + 21], pD || planC, lt, 3400, 5600, 5, 'teal', 16);
-      // right: deterministic code, the solver, the human
-      var R0 = y0, R1 = R0 + 92 + 14, R2 = R1 + 86 + 14;
-      card(rc, R0, cw, 92, 'pricing', 'deterministic code', win(lt, 10400, 13000), lt);
-      ctx.font = '500 10px ' + MONO; ctx.textBaseline = 'alphabetic';
-      o.cost.concat([['total', o.total]]).forEach(function (row, k) {
-        var ra = clamp01((lt - 10700 - k * 550) / 400) * win(lt, 10400, 19400, 200, 800);
-        if (ra <= 0) return;
-        ctx.fillStyle = rgba(k === 3 ? 'teal' : 'muted', ra); ctx.textAlign = 'left'; ctx.fillText(row[0], rc + 22, R0 + 50 + k * 12);
-        ctx.fillStyle = rgba(k === 3 ? 'teal' : 'ink', ra); ctx.textAlign = 'right'; ctx.fillText(row[1], rc + cw - 14, R0 + 50 + k * 12);
-      });
-      ctx.textAlign = 'left';
-      card(rc, R1, cw, 86, 'scheduler', 'OR-Tools CP-SAT · ' + o.days, win(lt, 12800, 15600), lt);
-      [['demo', 0, 0.32], ['electrical', 0.26, 0.6], ['install', 0.55, 1]].forEach(function (g, k) {
-        var ba = win(lt, 13000, 19400, 200, 800), grow = clamp01((lt - 13100 - k * 600) / 700);
-        if (ba <= 0) return;
-        ctx.font = '500 10px ' + MONO; ctx.fillStyle = rgba('muted', ba); ctx.fillText(g[0], rc + 22, R0 + 0 + R1 - R0 + 50 + k * 12);
-        var bx0 = rc + 92, bw = cw - 92 - 14;
-        ctx.fillStyle = rgba('line', ba); ctx.fillRect(bx0, R1 + 44 + k * 12, bw, 4);
-        ctx.fillStyle = rgba('teal', (0.55 + 0.15 * k) * ba); ctx.fillRect(bx0 + g[1] * bw, R1 + 44 + k * 12, (g[2] - g[1]) * bw * grow, 4);
-      });
-      var okc = clamp01((lt - 16400) / 500);
-      card(rc, R2, cw, 42, 'human approval', okc > 0 ? 'approved ✓' : 'waiting for a yes', win(lt, 15600, 18400), lt);
-      if (okc > 0 && lt < 18000) {
-        var gx = rc + cw - 18, gy = R2 + 21, age = lt - 16400;
-        ctx.strokeStyle = rgba('teal', 0.6 * (1 - age / 1600)); ctx.lineWidth = 2; ctx.beginPath(); ctx.arc(gx, gy, 8 + age / 30, 0, 7); ctx.stroke();
-      }
-      packetStream(planC, [rc, R0 + 22], lt, 10400, 12200, 5, 'teal', 20);
-      packetStream(planC, [rc, R1 + 22], lt, 12800, 14400, 5, 'teal', -10);
-      packetStream([rc + cw / 2, R1 + 86], [rc + cw / 2, R2], lt, 15600, 16300, 3, 'teal-bright', 0);
-    }
-    return { dur: DUR, layout: layoutAgents, draw: draw, still: 16900, enter: function () { loop++; } };
-  })();
-
-  /* =====================================================================
-     Scene 3 · FORECASTING — a weekly demand series scrolls past "today".
-     The forecast is a probability fan of points (50 / 80 / 95% bands)
-     around a median. Each week a new actual lands and is scored against
-     the forecast made for it: inside the band it turns copper, outside
-     95% it is flagged red as an anomaly. A running backtest (interval
-     coverage and MAPE) sits in the corner.
-     ===================================================================== */
-  var FC = (function () {
-    var view = {}, loop = -1, START = 4400, STEP = 850, T0 = 60, AN = T0 + 7, VMIN = 30, VMAX = 104;
-    function base(t) { return 58 + 0.16 * t + 11 * Math.sin(2 * Math.PI * t / 13) + 4 * Math.sin(2 * Math.PI * t / 4.3 + 1); }
-    function act(t) { var v = base(t) + (hash(t, 17 + loop) - 0.5) * 9; if (t === AN) v += 25; return v; }
-    function fcast(issue, t) { var h = t - issue, r = act(issue) - base(issue); return { m: base(t) + r * Math.pow(0.6, h), s: 3.2 + 1.7 * Math.sqrt(Math.max(0, h)) }; }
-    function layoutFc() {
-      var m = SH.mob;
-      view.X0 = m ? 14 : Math.max(24, W * 0.05); view.X1 = W - view.X0;
-      view.XT = view.X0 + (view.X1 - view.X0) * (m ? 0.55 : 0.6);
-      view.HIST = m ? 20 : 40; view.wk = (view.XT - view.X0) / view.HIST; view.HOR = Math.floor((view.X1 - view.XT) / view.wk);
-      view.yB = H - (m ? 72 : 86); view.yT = SH.btnB + (m ? 26 : 22); view.yCap = m ? SH.btnB + 8 : SH.chipsB + 14;
-    }
-    function draw(lt) {
-      var X0 = view.X0, XT = view.XT, X1 = view.X1, wk = view.wk, yB = view.yB, yT = view.yT, mob = SH.mob, HIST = view.HIST;
-      function vy(v) { return Math.max(view.yCap, yB - (v - VMIN) / (VMAX - VMIN) * (yB - yT)); }
-      var tNow = T0 + Math.max(0, lt - START) / STEP, sNow = Math.floor(tNow), fr = tNow - sNow;
-      function X(t) { return XT + (t - tNow) * wk; }
-      var fade = 1 - clamp01((lt - 17000) / 900), intro = ease((lt - 150) / 2300), bloom = ease((lt - 2300) / 1800);
-      var B = bins.s2, KEYS = ['faint', 'muted', 'ink', 'teal', 'red', 'teal-bright'], t, k, x;
-      KEYS.forEach(function (key) { if (B[key]) B[key].length = 0; });
-      var revealX = X0 + (XT - X0) * intro + 1, tStart = Math.floor(tNow - HIST) - 1;
-      // axis
-      ctx.strokeStyle = rgba('line', 0.9 * fade); ctx.lineWidth = 1; ctx.beginPath(); ctx.moveTo(X0, yB + 12); ctx.lineTo(Math.min(revealX, XT) + (X1 - XT) * bloom, yB + 12); ctx.stroke();
-      // the probability fan: points, densest around the median
-      if (bloom > 0) {
-        var per = mob ? 7 : 12;
-        for (var q = 1; q <= 3 * view.HOR + 3; q++) {
-          var tt = sNow + q / 3, xq = X(tt); if (xq > X1 || xq < XT - 2) continue;
-          var f = fcast(sNow, tt), far = 1 - 0.45 * clamp01((xq - XT) / (X1 - XT)), qi = Math.round(tt * 3);
-          for (k = 0; k < per; k++) {
-            var z = (hash(qi, k) + hash(k + 3, qi) + hash(qi + 5, k + 7) - 1.5) * 2.1;
-            if (Math.abs(z) > 2.15) continue;
-            var key = 'teal', a = Math.abs(z) < 0.674 ? 0.72 : Math.abs(z) < 1.28 ? 0.42 : 0.2;
-            bin(B[key] || (B[key] = []), xq + (hash(k, qi + 9) - 0.5) * wk * 0.3, vy(f.m + f.s * z * bloom), Math.abs(z) < 0.674 ? 2.3 : 1.9, a * far * fade);
-          }
-        }
-      }
-      // history: a line through the actuals with a trail of points; scored weeks are coloured
-      ctx.strokeStyle = rgba('ink', 0.5 * fade); ctx.lineWidth = 1.3; ctx.beginPath();
-      var first = true, scored = 0, inside = 0, ape = 0;
-      for (t = tStart; t <= sNow; t++) {
-        x = X(t); if (x > revealX) break; if (x < X0 - wk) continue;
-        var y = vy(act(t)); if (first) { ctx.moveTo(x, y); first = false; } else ctx.lineTo(x, y);
-        if (t < sNow) for (k = 1; k < 4; k++) { var xi = x + wk * k / 4; if (xi <= revealX && xi >= X0) bin(B.muted || (B.muted = []), xi, y + (vy(act(t + 1)) - y) * k / 4, 1.4, 0.55 * fade); }
-        var ck = 'ink', r = 2.7, al = 0.8;
-        if (t > T0) {
-          var fp = fcast(t - 1, t), zz = (act(t) - fp.m) / fp.s;
-          scored++; if (Math.abs(zz) < 1.28) inside++; ape += Math.abs(act(t) - fp.m) / act(t);
-          if (Math.abs(zz) > 1.96) { ck = 'red'; r = 4.4; al = 1; } else { ck = 'teal'; r = 3.2; al = 0.95; }
-        }
-        if (x >= X0) bin(B[ck] || (B[ck] = []), x, y, r, al * fade);
-      }
-      ctx.stroke();
-      KEYS.forEach(function (key) { if (B[key]) flush(B[key], key); });
-      // median and 80% band edges
-      if (bloom > 0) {
-        [[0, 2.1, 0.95], [1.28, 1, 0.5], [-1.28, 1, 0.5]].forEach(function (d) {
-          ctx.strokeStyle = rgba('teal', d[2] * bloom * fade); ctx.lineWidth = d[1]; ctx.setLineDash(d[0] ? [3, 4] : []);
-          ctx.beginPath();
-          for (var s = 0; s <= 3 * view.HOR + 3; s++) {
-            var ts = sNow + s / 3, xs = s === 0 ? X(sNow) : X(ts); if (xs > X1) break;
-            var fs = s === 0 ? { m: act(sNow), s: 0 } : fcast(sNow, ts), ys = vy(fs.m + fs.s * d[0] * bloom);
-            if (s === 0) ctx.moveTo(xs, ys); else ctx.lineTo(xs, ys);
-          }
-          ctx.stroke(); ctx.setLineDash([]);
-        });
-      }
-      // today
-      var ta = clamp01((lt - 2000) / 500) * fade;
-      ctx.strokeStyle = rgba('teal', 0.6 * ta); ctx.lineWidth = 1; ctx.setLineDash([3, 4]);
-      ctx.beginPath(); ctx.moveTo(XT, yB + 12); ctx.lineTo(XT, yT - 2); ctx.stroke(); ctx.setLineDash([]);
-      note(XT, yT - 8, 'today', 0.95 * ta, 'center', 'teal');
-      // the newest actual lands and is scored
-      if (lt > START + STEP * 0.5 && sNow > T0) {
-        var xa = X(sNow), ya = vy(act(sNow)), age = fr, an = sNow === AN;
-        ctx.strokeStyle = rgba(an ? 'red' : 'teal', 0.8 * (1 - age) * fade); ctx.lineWidth = 1.6;
-        ctx.beginPath(); ctx.arc(xa, ya, 5 + age * 16, 0, 7); ctx.stroke();
-      }
-      var aw = AN <= sNow ? clamp01(1 - (tNow - AN - 3) / 0.6) * clamp01((tNow - AN) / 0.3) : 0;
-      if (aw > 0) { var pa = [X(AN), vy(act(AN))]; tag(pa[0] + 10, pa[1] - 12, 'anomaly · outside 95% band', aw * fade, 'right', 'red'); }
-      if (!mob) {
-        var la = clamp01(lt / 900) * fade;
-        note(X0, Math.min(yB - 6, vy(act(tStart + 2)) + 26), 'weekly demand · actuals', 0.85 * la, 'left', 'muted');
-        var fe = fcast(sNow, sNow + view.HOR);
-        note(X1, Math.max(view.yCap + 10, vy(fe.m + 1.96 * fe.s) - 10), 'forecast · 50 / 80 / 95% intervals', 0.9 * bloom * fade, 'right', 'teal');
-        if (scored >= 2) note(X1, yB + 30, 'backtest · 80% coverage ' + Math.round(100 * inside / scored) + '% · MAPE ' + (100 * ape / scored).toFixed(1) + '%', 0.9 * fade, 'right', 'ink');
-        note(X0, yB + 30, 'weekly · ' + (sNow - T0 > 0 ? (sNow - T0) + ' new weeks scored' : 'history'), 0.7 * la, 'left', 'muted');
-      } else {
-        note(W / 2, H - 46, 'time series → probabilistic forecast → scored', 0.85 * fade, 'center', 'teal');
-      }
-    }
-    return { dur: 18000, layout: layoutFc, draw: draw, still: 11200, enter: function () { loop++; } };
-  })();
-
-  /* =====================================================================
-     Scene 4 · MODELS — knowledge distillation you can watch. The same
-     inspection photo goes to both models. The teacher (a ViT trained with
-     expert eye-tracking) follows the inspector's gaze, attends to the crack
-     and spall, and describes it in words. The small RGB-only student starts
-     out looking everywhere; as distillation runs, its attention map
-     converges on the teacher's, it gives the same answer, and it flies.
-     ===================================================================== */
-  var MD = (function () {
-    var view = {}, loop = -1, DUR = 18000, G = 26, nb = [];
-    var PITCH = 0.95;
-    function heatAt(u, v) {
-      var a = Math.exp(-Math.pow(u - crackU(v), 2) / 0.003) * Math.exp(-Math.pow(v - 0.5, 2) / 0.16);
-      var b = Math.exp(-(Math.pow(u - 0.25, 2) + Math.pow(v - 0.76, 2)) / 0.008);
-      return Math.min(1, a + 0.85 * b);
-    }
-    function crackU(v) { return 0.56 - 0.22 * (v - 0.5) + 0.025 * Math.sin(v * 23); }
-    function noiseAt(u, v) { var s = 0; nb.forEach(function (b) { s += b[2] * Math.exp(-(Math.pow(u - b[0], 2) + Math.pow(v - b[1], 2)) / 0.018); }); return Math.min(1, s); }
-    var FIX = [[0.63, 0.2, 260], [0.6, 0.33, 420], [0.565, 0.46, 620], [0.53, 0.6, 420], [0.5, 0.72, 340], [0.27, 0.75, 680], [0.23, 0.8, 300]];
-    var TOK = ['crack', '0.3 mm', 'spalling', 'severity: high'];
-    function layoutMd() {
-      var m = SH.mob, sp = Math.sin(PITCH);
-      var front = H - (m ? 70 : 92), top = SH.btnB + (m ? 44 : 50);
-      var k = Math.min((front - top) / (10 * sp + 0.6), m ? W * 0.36 / 10 : Math.max(W * 0.15, 180) / 10);
-      view.k = k; view.off = (m ? W * 0.27 : Math.max(W * 0.19, 10 * k * 0.5 + 140)) / k;
-      view.c = { D: 170, f: k * 170, cx: W / 2, cy0: front - 5 * sp * k };
-    }
-    function enter() {
-      loop++; nb = [];
-      for (var i = 0; i < 5; i++) nb.push([0.15 + 0.7 * hash(i, loop + 3), 0.15 + 0.7 * hash(loop + 5, i), 0.5 + 0.5 * hash(i + 9, loop)]);
-    }
-    function draw(lt) {
-      if (!nb.length) enter();
-      setCam(view.c, Math.sin(lt * 0.0001) * 0.05 + (sm.x - 0.5) * 0.08, -(PITCH + (sm.y - 0.5) * 0.04));
-      var TX = -view.off, SX = view.off, mob = SH.mob, i, j, k;
-      var B = bins.s2, KEYS = ['faint', 'muted', 'ink', 'teal', 'teal-bright'];
-      KEYS.forEach(function (key) { if (B[key]) B[key].length = 0; });
-      function put(key, x, y, z, r, a) { var p = project(x, y, z); if (p) bin(B[key] || (B[key] = []), p[0], p[1], r, a); }
-      var fade = 1 - clamp01((lt - 17000) / 900), reveal = ease((lt - 100) / 1400);
-      var tHeat = ease((lt - 2400) / 1800), sOn = clamp01((lt - 4800) / 600), match = ease((lt - 5600) / 6400);
-      var cell = 10 / G;
-      for (i = 0; i < G; i++) for (j = 0; j < G; j++) {
-        var u = (i + 0.5) / G, v = (j + 0.5) / G;
-        if (v > reveal * 1.04) continue;
-        var x = (u - 0.5) * 10, z = (0.5 - v) * 10;
-        var onCrack = Math.abs(u - crackU(v)) < 0.022, spall = Math.pow(u - 0.25, 2) + Math.pow(v - 0.76, 2) < 0.004;
-        var key = onCrack || spall ? 'ink' : 'muted', a = onCrack ? 0.85 : spall ? 0.55 : 0.22 + 0.3 * hash(i, j);
-        put(key, TX + x, 0, z, 2.3, a * fade); put(key, SX + x, 0, z, 2.3, a * fade);
-        var h = heatAt(u, v) * tHeat;
-        if (h > 0.08) put(h > 0.6 ? 'teal-bright' : 'teal', TX + x, 0.05, z, 2.2 + 3.4 * h, (0.25 + 0.7 * h) * fade);
-        var hs = (noiseAt(u, v) * (1 - match) + heatAt(u, v) * match) * sOn;
-        if (hs > 0.08) put(hs > 0.6 ? 'teal-bright' : 'teal', SX + x, 0.05, z, 2.2 + 3.4 * hs, (0.25 + 0.7 * hs) * fade);
-      }
-      KEYS.forEach(function (key) { if (B[key]) flush(B[key], key); });
-      // panel frames
-      [TX, SX].forEach(function (cx) {
-        var c = [[-5.2, 5.2], [5.2, 5.2], [5.2, -5.2], [-5.2, -5.2]].map(function (q) { return project(cx + q[0], 0, q[1]); });
-        if (c.some(function (p) { return !p; })) return;
-        ctx.strokeStyle = rgba('muted', 0.45 * reveal * fade); ctx.lineWidth = 1; ctx.beginPath();
-        c.forEach(function (p, n) { if (n) ctx.lineTo(p[0], p[1]); else ctx.moveTo(p[0], p[1]); }); ctx.closePath(); ctx.stroke();
-      });
-      function P(cx, u, v) { return project(cx + (u - 0.5) * 10, 0.1, (0.5 - v) * 10); }
-      // the expert's gaze: a scanpath of fixations across the teacher's copy
-      var gs = 1100, acc = gs;
-      ctx.lineWidth = 1.2;
-      for (k = 0; k < FIX.length; k++) {
-        var f = FIX[k], st = acc; acc += f[2] + 140;
-        if (lt < st) break;
-        var p = P(TX, f[0], f[1]), ga = win(lt, st, 9000, 150, 900) * fade; if (!p) continue;
-        if (k) { var pp = P(TX, FIX[k - 1][0], FIX[k - 1][1]); if (pp) { ctx.strokeStyle = rgba('ink', 0.5 * ga); ctx.beginPath(); ctx.moveTo(pp[0], pp[1]); ctx.lineTo(p[0], p[1]); ctx.stroke(); } }
-        var rr = 3 + Math.min(1, (lt - st) / f[2]) * f[2] / 70;
-        ctx.strokeStyle = rgba('ink', 0.8 * ga); ctx.beginPath(); ctx.arc(p[0], p[1], rr, 0, 7); ctx.stroke();
-      }
-      var g0 = project(TX + 5.6, 0, 2.6);
-      if (g0 && !mob) note(g0[0], g0[1], 'expert gaze', 0.85 * win(lt, 1100, 9000, 300, 900) * fade, 'left', 'ink');
-      // the teacher describes what it sees
-      var tb = project(TX, 0, 5.4), sb = project(SX, 0, 5.4);
-      function tokens(base, t0, check) {
-        if (!base) return;
-        ctx.font = '500 10.5px ' + MONO;
-        var list = mob ? TOK.slice(0, 2) : TOK, ws = list.map(function (s) { return ctx.measureText(s + (check ? ' ✓' : '')).width + 12; });
-        var tot = ws.reduce(function (s, w) { return s + w + 4; }, -4), xx = base[0] - tot / 2;
-        list.forEach(function (s, n) {
-          var a = clamp01((lt - t0 - n * 380) / 300) * fade;
-          if (a > 0) tag(xx, base[1] - 12, s + (check ? ' ✓' : ''), a, 'left');
-          xx += ws[n] + 4;
-        });
-      }
-      tokens(tb, 4000, false);
-      tokens(sb, 12300, true);
-      // distillation: the teacher's attention streams into the student
-      var P0 = project(TX + 5.4, 0, 0), P3 = project(SX - 5.4, 0, 0);
-      if (P0 && P3) {
-        var bw = mob ? 14 : 46, C1 = [P0[0] + (P3[0] - P0[0]) * 0.3, P0[1] + bw], C2 = [P0[0] + (P3[0] - P0[0]) * 0.7, P3[1] + bw];
-        var fl = win(lt, 5200, 12400, 400, 700) * fade;
-        ctx.strokeStyle = rgba('teal', 0.25 * fl); ctx.lineWidth = 1; ctx.setLineDash([2, 6]);
-        ctx.beginPath(); ctx.moveTo(P0[0], P0[1]); ctx.bezierCurveTo(C1[0], C1[1], C2[0], C2[1], P3[0], P3[1]); ctx.stroke(); ctx.setLineDash([]);
-        for (k = 0; k < 90; k++) {
-          var s0 = 5200 + k * 70, uu = (lt - s0) / 1700; if (uu < 0 || uu > 1) continue;
-          var q = bez(P0, C1, C2, P3, ease(uu));
-          ctx.fillStyle = rgba(k % 3 ? 'teal' : 'teal-bright', (0.85 * Math.sin(Math.PI * uu) + 0.1) * fade);
-          ctx.beginPath(); ctx.arc(q[0], q[1] + Math.sin(uu * 8 + k) * 4 * (1 - uu), 2.1, 0, 7); ctx.fill();
-        }
-        // training readout: epoch, falling KD loss, attention match
-        var mid = bez(P0, C1, C2, P3, 0.5), ep = Math.round(1 + 39 * match), ra = win(lt, 5400, 16600, 400, 600) * fade;
-        if (ra > 0 && !mob) {
-          var lw = 120, lx = mid[0] - lw / 2, ly = mid[1] + 16, lh = 22;
-          ctx.strokeStyle = rgba('line', ra); ctx.lineWidth = 1; ctx.beginPath(); ctx.moveTo(lx, ly + lh); ctx.lineTo(lx + lw, ly + lh); ctx.stroke();
-          ctx.strokeStyle = rgba('teal', 0.9 * ra); ctx.lineWidth = 1.6; ctx.beginPath();
-          for (var e = 0; e <= ep; e++) { var ex = lx + lw * e / 40, ey = ly + lh * (1 - Math.exp(-e / 9)) + (hash(e, 4) - 0.5) * 3; if (e) ctx.lineTo(ex, ey); else ctx.moveTo(ex, ey); }
-          ctx.stroke();
-          note(mid[0], ly + lh + 14, 'epoch ' + ep + ' · KD loss', 0.85 * ra, 'center', 'muted');
-          if (!mob) note(mid[0], mid[1] - 6, 'knowledge distillation', 0.9 * ra, 'center', 'teal');
-        }
-        var sl = project(SX, 0, -5.2);
-        if (sl) {
-          var mp = Math.round(100 * (0.38 + 0.56 * match));
-          note(sl[0], sl[1] + 16, lt < 12000 ? (mob ? 'match ' : 'attention match ') + mp + '%' : (mob ? 'student · 11.6M' : 'student · RGB only · 11.6M'), 0.9 * sOn * fade, 'center', lt < 12000 ? 'teal' : 'ink');
-          if (!mob && lt >= 12000) note(sl[0], sl[1] + 30, '7.7× smaller · same answer', 0.85 * fade, 'center', 'muted');
-        }
-        var tl = project(TX, 0, -5.2);
-        if (tl) { note(tl[0], tl[1] + 16, mob ? 'teacher · 89.7M' : 'teacher · ViT + expert gaze', 0.9 * reveal * fade, 'center', 'ink'); if (!mob) note(tl[0], tl[1] + 30, '89.7M params · RGB + gaze', 0.8 * reveal * fade, 'center', 'muted'); }
-      }
-      // the student goes on board
-      if (lt > 13800) {
-        var fu = ease((lt - 13800) / 1800), from = [SX + 18, 6, 6], to = [SX + 8.6, 2.6, -1.5];
-        var dpos = lerp3(from, to, fu); dpos[1] += Math.sin(lt * 0.002) * 0.25;
-        DRONE_S = mob ? 0.5 : 0.62;
-        aimGimbal(lt, dpos, Math.PI, [SX, 0, 0], lt < 13900 || reduce);
-        drawDrone(lt, dpos, Math.PI);
-        DRONE_S = 1.95;
-        var dp = project(dpos[0], dpos[1], dpos[2]);
-        if (dp && !mob) note(dp[0], dp[1] - 34, 'runs on-board ✓', 0.9 * clamp01((lt - 15200) / 500) * fade, 'center', 'teal');
-      }
-    }
-    return { dur: DUR, layout: layoutMd, draw: draw, still: 12900, enter: enter };
-  })();
-  /* =====================================================================
-     Rotation: four scenes, cross-faded; ?focus= picks the first one
-     ===================================================================== */
-  var SCENES = [
-    { label: 'inspection', dur: 26000, still: -1,
-      enter: function () { dets = []; found = {}; pulses = {}; lastTruck = -999; seen.fill(-1e9); brSnap = true; hudLabel = ''; },
-      draw: function (lt) { drawInspection(lt + CUM[2] - 600); } },
-    { label: 'agents', dur: AG.dur, still: AG.still, enter: AG.enter, draw: AG.draw },
-    { label: 'forecasting', dur: FC.dur, still: FC.still, enter: FC.enter, draw: FC.draw },
-    { label: 'models', dur: MD.dur, still: MD.still, enter: MD.enter, draw: MD.draw }
-  ];
-  var ALIAS = { inspection: 0, bridge: 0, vision: 0, cv: 0, drones: 0, agents: 1, agentic: 1, mason: 1, fde: 1, multiagent: 1,
-                forecasting: 2, forecast: 2, ml: 2, data: 2, ds: 2, models: 3, research: 3, distillation: 3, scientist: 3 };
-  var cur = 0;
-  try { var fq = (new URLSearchParams(location.search).get('focus') || '').toLowerCase(); if (ALIAS[fq] != null) cur = ALIAS[fq]; } catch (e) {}
-  var FADE = 1400, curStart = null, nxt = -1, nxtStart = 0;
-
-  // the switcher under the button
-  var nav = document.createElement('div'), bars = [];
-  nav.className = 'scene-nav'; nav.setAttribute('role', 'tablist'); nav.setAttribute('aria-label', 'Background scene');
-  SCENES.forEach(function (sc, i) {
-    var b = document.createElement('button'), bar = document.createElement('span');
-    b.type = 'button'; b.setAttribute('role', 'tab'); b.textContent = sc.label; bar.className = 'bar'; b.appendChild(bar); bars.push(bar);
-    b.addEventListener('click', function () { jump(i); });
-    nav.appendChild(b);
-  });
-  mast.appendChild(nav);
-  function markNav(p) {
-    [].forEach.call(nav.children, function (b, i) {
-      var on = i === cur; b.classList.toggle('on', on); b.setAttribute('aria-selected', on ? 'true' : 'false');
-      bars[i].style.transform = 'scaleX(' + (on && !reduce ? p.toFixed(3) : 0) + ')';
-    });
-  }
-  function drawScene(i, lt, alpha) { ctx.save(); ctx.globalAlpha = alpha; SCENES[i].draw(lt); ctx.restore(); }
-  function jump(i) { cur = i; nxt = -1; curStart = null; if (reduce) still(); else start(); }
 
   /* ---------- run loop ---------- */
-  var raf = null, visible = true;
+  var raf = null, visible = true, t0 = null, START = CUM[2] - 600;   // the flight starts at the deck girder
   function frame(t) {
     raf = null;
     sm.x += (mouse.x - sm.x) * 0.05; sm.y += (mouse.y - sm.y) * 0.05;
-    if (prevT) { ema = ema * 0.95 + Math.min(100, t - prevT) * 0.05; if (ema > 24 && STRIDE === 1) STRIDE = 2; }   // slow machine: lighten the clouds
+    if (prevT) { ema = ema * 0.95 + Math.min(100, t - prevT) * 0.05; if (ema > 24 && STRIDE === 1) STRIDE = 2; }   // slow machine: lighten the cloud
     prevT = t;
-    if (curStart === null) { curStart = t; SCENES[cur].enter(); }
+    if (t0 === null) t0 = t;
     ctx.clearRect(0, 0, W, H);
-    var el = t - curStart;
-    if (nxt < 0 && el >= SCENES[cur].dur - FADE) { nxt = (cur + 1) % SCENES.length; nxtStart = t; SCENES[nxt].enter(); }
-    if (nxt >= 0) {
-      var f = clamp01((t - nxtStart) / FADE);
-      drawScene(cur, el, 1 - f); drawScene(nxt, t - nxtStart, f);
-      if (f >= 1) { cur = nxt; curStart = nxtStart; nxt = -1; }
-    } else drawScene(cur, el, 1);
-    markNav(clamp01((t - curStart) / SCENES[cur].dur));
+    drawInspection(t - t0 + START);
     if (visible && !document.hidden) raf = requestAnimationFrame(frame);
   }
   function start() { if (!reduce && !raf) raf = requestAnimationFrame(frame); }
-  function still() {                                          // reduced motion: one calm frame of the chosen scene
-    var sc = SCENES[cur]; sc.enter();
-    if (cur === 0) {
-      var t = CUM[7] - (CUM[7] - CUM[6]) * 0.35;              // the drone on the stay cable, with a short trail
-      for (var k = 0; k < 40; k++) { ctx.clearRect(0, 0, W, H); drawInspection(t - 4000 + k * 100); }
-      ctx.clearRect(0, 0, W, H); drawInspection(t);
-    } else { ctx.clearRect(0, 0, W, H); sc.draw(sc.still); }
-    markNav(0);
+  function still() {                                          // reduced motion: the drone on the stay cable, with a short trail
+    dets = []; found = {}; pulses = {}; lastTruck = -999; seen.fill(-1e9); brSnap = true; hudLabel = '';
+    var t = CUM[7] - (CUM[7] - CUM[6]) * 0.35;
+    for (var k = 0; k < 40; k++) { ctx.clearRect(0, 0, W, H); drawInspection(t - 4000 + k * 100); }
+    ctx.clearRect(0, 0, W, H); drawInspection(t);
   }
 
   readColors(); layout();
