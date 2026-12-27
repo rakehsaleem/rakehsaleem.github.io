@@ -116,7 +116,7 @@
     return { p: lerp3(ROUTE[i - 1].p, ROUTE[i].p, e), g: lerp3(ROUTE[i - 1].g, ROUTE[i].g, e), l: ROUTE[i].l, seg: i };
   }
 
-  var P, N, TRUCK;
+  var P, N;
   (function build() {
     var a = [], x, y, z, t, i, s, d = DENSE;
     function add(x, y, z, k) { a.push(x, y, z, k); }
@@ -156,16 +156,56 @@
       for (i = 0; i < 70; i++) add(df.x + rnd() * 2.4, df.y + rnd() * 1.6, df.z + rnd() * 0.4, 10 + j);
     });
     P = new Float32Array(a); N = a.length / 4;
-    // the truck, in its own local frame (x along the deck)
-    var tr = [];
-    function boxPts(x0, x1, y0, y1, z0, z1, st) {
-      for (x = x0; x <= x1; x += st) for (y = y0; y <= y1; y += st) { tr.push(x, y, z0, x, y, z1); }
-      for (x = x0; x <= x1; x += st) for (z = z0; z <= z1; z += st) { tr.push(x, y1, z); }
-      for (y = y0; y <= y1; y += st) for (z = z0; z <= z1; z += st) { tr.push(x0, y, z, x1, y, z); }
+  })();
+
+  /* ---------- the truck (live load): a small semi-trailer mesh, flat-shaded like the drone ----------
+     Local frame: x forward along the deck, y up from the road, z across.
+     Every face is wound to point away from its part's centre, so faces
+     turned away from the camera can be skipped. */
+  var TRUCK = (function () {
+    var F = [];
+    function face(v, col, c) {                                // orient the face outward from c
+      var a = v[0], b = v[1], d = v[2];
+      var ux = b[0] - a[0], uy = b[1] - a[1], uz = b[2] - a[2], vx = d[0] - a[0], vy = d[1] - a[1], vz = d[2] - a[2];
+      var n = [uy * vz - uz * vy, uz * vx - ux * vz, ux * vy - uy * vx], m = [0, 0, 0];
+      v.forEach(function (p) { m[0] += p[0] / v.length; m[1] += p[1] / v.length; m[2] += p[2] / v.length; });
+      if (n[0] * (m[0] - c[0]) + n[1] * (m[1] - c[1]) + n[2] * (m[2] - c[2]) < 0) v = v.slice().reverse();
+      F.push({ v: v, c: col });
     }
-    boxPts(-3.6, 1.4, 0.5, 2.7, -1.1, 1.1, 0.32);             // trailer
-    boxPts(1.8, 3.2, 0.5, 2.1, -1.0, 1.0, 0.3);               // cab
-    TRUCK = new Float32Array(tr);
+    function box(x0, x1, y0, y1, z0, z1, col, rake) {        // rake: how far the top front edge sits back
+      var xf = x1 - (rake || 0), c = [(x0 + x1) / 2, (y0 + y1) / 2, (z0 + z1) / 2];
+      face([[x0, y1, z0], [xf, y1, z0], [xf, y1, z1], [x0, y1, z1]], col, c);   // top
+      face([[x0, y0, z0], [x1, y0, z0], [x1, y0, z1], [x0, y0, z1]], col, c);   // bottom
+      face([[x0, y0, z0], [x1, y0, z0], [xf, y1, z0], [x0, y1, z0]], col, c);   // side
+      face([[x0, y0, z1], [x1, y0, z1], [xf, y1, z1], [x0, y1, z1]], col, c);   // side
+      face([[x1, y0, z0], [x1, y0, z1], [xf, y1, z1], [xf, y1, z0]], col, c);   // front
+      face([[x0, y0, z0], [x0, y0, z1], [x0, y1, z1], [x0, y1, z0]], col, c);   // back
+    }
+    function wheel(cx, cz, r, w, n) {                         // axle across the deck
+      var z0 = cz - w / 2, z1 = cz + w / 2, c = [cx, r, cz], o = [], i = [];
+      for (var k = 0; k < n; k++) {
+        var a0 = k / n * Math.PI * 2, a1 = (k + 1) / n * Math.PI * 2;
+        var p0 = [cx + r * Math.cos(a0), r + r * Math.sin(a0)], p1 = [cx + r * Math.cos(a1), r + r * Math.sin(a1)];
+        face([[p0[0], p0[1], z0], [p1[0], p1[1], z0], [p1[0], p1[1], z1], [p0[0], p0[1], z1]], 'tyre', c);
+        o.push([p0[0], p0[1], z1]); i.push([p0[0], p0[1], z0]);
+      }
+      face(o, 'tyre', c); face(i, 'tyre', c);
+      face([[cx - 0.17, r - 0.17, z1 + 0.01], [cx + 0.17, r - 0.17, z1 + 0.01], [cx + 0.17, r + 0.17, z1 + 0.01], [cx - 0.17, r + 0.17, z1 + 0.01]], 'hub', c);
+      face([[cx - 0.17, r - 0.17, z0 - 0.01], [cx + 0.17, r - 0.17, z0 - 0.01], [cx + 0.17, r + 0.17, z0 - 0.01], [cx - 0.17, r + 0.17, z0 - 0.01]], 'hub', c);
+    }
+    box(-3.9, 3.4, 0.6, 0.92, -0.86, 0.86, 'dark');           // chassis
+    [-3.15, -2.3, 2.0, 2.95].forEach(function (x) { wheel(x, -0.86, 0.44, 0.34, 12); wheel(x, 0.86, 0.44, 0.34, 12); });
+    box(-3.9, 1.3, 0.95, 3.0, -1.12, 1.12, 'body');           // trailer
+    box(1.5, 3.45, 0.92, 1.72, -1.04, 1.04, 'cab');           // cab: lower body + hood
+    box(1.5, 3.02, 1.72, 2.55, -0.98, 0.98, 'cab', 0.36);     // cab: upper, raked windshield
+    var decals = [];                                          // drawn on top of the body, only when their face is in view
+    function decal(v, col, c) { face(v, col, c); decals.push(F.pop()); }
+    decal([[3.03, 1.79, -0.84], [3.03, 1.79, 0.84], [2.7, 2.48, 0.84], [2.7, 2.48, -0.84]], 'glass', [2.2, 2.1, 0]);   // windshield
+    [-1, 1].forEach(function (sd) {
+      decal([[2.02, 1.84, sd * 0.99], [2.86, 1.84, sd * 0.99], [2.68, 2.42, sd * 0.99], [2.02, 2.42, sd * 0.99]], 'glass', [2.2, 2.1, 0]);   // side windows
+      decal([[-3.7, 1.22, sd * 1.13], [1.1, 1.22, sd * 1.13], [1.1, 1.4, sd * 1.13], [-3.7, 1.4, sd * 1.13]], 'stripe', [-1.3, 2, 0]);    // copper stripe
+    });
+    return { faces: F, decals: decals, lights: [[3.47, 1.15, -0.72], [3.47, 1.15, 0.72]], tail: [[-3.92, 1.05, -0.95], [-3.92, 1.05, 0.95]] };
   })();
 
   /* ---------- the drone: a small quadcopter mesh, flat-shaded ---------- */
@@ -277,7 +317,7 @@
   var dets = [], found = {}, pulses = {}, lastTruck = -999, STRIDE = 1, ema = 16, prevT = 0;
   var seen = new Float32Array(N).fill(-1e9);                // when the camera last saw each point
   var heading = 0.42, hudLabel = '', hudT = 0;
-  var SCAN_R = 3.6, TRAIL = 8000;
+  var SCAN_R = 3.6, TRAIL = 3500;            // coverage trail: what the camera saw glows, then fades
   var bins = { w: [], r: [], s: [], h: [], d: [], g: [] };
   function bin(store, x, y, r, a) { var lv = Math.max(1, Math.min(16, Math.round(a * 16))); (store[lv] || (store[lv] = [])).push(x, y, r); }
   function flush(store, key) {
@@ -321,34 +361,32 @@
     gPan += Math.atan2(Math.sin(pan - gPan), Math.cos(pan - gPan)) * k;
     gTilt += (tilt - gTilt) * k;
   }
-  function drawDrone(t, pos, heading, lensOnly) {
-    var dk = isDark();
-    var toWorld = droneFrame(t, pos, heading).toWorld;
-    if (lensOnly) return toWorld(gimbalPoint(DRONE.lensTip));
-    var light = [-0.35, 0.85, 0.4], ll = Math.hypot(light[0], light[1], light[2]);
-    light = [light[0] / ll, light[1] / ll, light[2] / ll];
-    var faces = [];
-    var parts = DRONE.faces.concat(DRONE.head.map(function (f) { return { v: f.v.map(gimbalPoint), c: f.c }; }));
+  // flat-shaded faces, far to near; cull: skip every face turned away (closed, outward-wound meshes)
+  var LIGHT = (function () { var l = [-0.35, 0.85, 0.4], n = Math.hypot(l[0], l[1], l[2]); return [l[0] / n, l[1] / n, l[2] / n]; })();
+  function paintFaces(parts, toWorld, cull) {
+    var dk = isDark(), faces = [];
     parts.forEach(function (f) {
-      var w = f.v.map(toWorld), sp = [], cs = [], depth = 0, ok = true;
-      for (var i = 0; i < w.length; i++) { var p = project(w[i][0], w[i][1], w[i][2]); if (!p) { ok = false; break; } sp.push(p); cs.push(camSpace(w[i][0], w[i][1], w[i][2])); depth += p[3]; }
-      if (!ok) return;
+      var w = f.v.map(toWorld), sp = [], cs = [], depth = 0;
+      for (var i = 0; i < w.length; i++) { var p = project(w[i][0], w[i][1], w[i][2]); if (!p) return; sp.push(p); cs.push(camSpace(w[i][0], w[i][1], w[i][2])); depth += p[3]; }
       // normal in camera space; skip faces pointing away
       var a = cs[0], b = cs[1], c = cs[2];
       var ux = b[0] - a[0], uy = b[1] - a[1], uz = b[2] - a[2], vx = c[0] - a[0], vy = c[1] - a[1], vz = c[2] - a[2];
       var nx = uy * vz - uz * vy, ny = uz * vx - ux * vz, nz = ux * vy - uy * vx, nl = Math.hypot(nx, ny, nz) || 1;
       nx /= nl; ny /= nl; nz /= nl;
-      var vxv = -a[0], vyv = -a[1], vzv = -cam.D - a[2];      // vector to the eye
-      var facing = nx * vxv + ny * vyv + nz * vzv;
-      var lam = Math.max(0, nx * light[0] + ny * light[1] - nz * light[2]);
-      faces.push({ sp: sp, d: depth / w.length, lam: lam, c: f.c, back: facing < 0 });
+      var facing = nx * -a[0] + ny * -a[1] + nz * (-cam.D - a[2]);   // toward the eye
+      if (facing < 0 && (cull || sp.length > 4)) return;
+      var lam = Math.max(0, nx * LIGHT[0] + ny * LIGHT[1] - nz * LIGHT[2]);
+      faces.push({ sp: sp, d: depth / w.length, lam: lam, c: f.c });
     });
     faces.sort(function (p, q) { return q.d - p.d; });
     faces.forEach(function (f) {
-      if (f.back && f.sp.length > 4) return;
-      var shade = 0.35 + 0.65 * f.lam, fill;
-      if (f.c === 'accent') fill = mix('ink', 'teal', 0.5 + 0.5 * f.lam);
-      else if (f.c === 'dark') fill = dk ? mix('ink', 'muted', 0.55 + 0.25 * shade) : mix('ink', 'muted', 0.15 + 0.35 * shade);
+      var shade = 0.35 + 0.65 * f.lam, fill, c = f.c;
+      if (c === 'accent') fill = mix('ink', 'teal', 0.5 + 0.5 * f.lam);
+      else if (c === 'stripe') fill = mix('teal', 'teal-bright', 0.2 + 0.6 * f.lam);
+      else if (c === 'glass') fill = dk ? mix('paper', 'muted', 0.35 + 0.3 * f.lam) : mix('ink', 'muted', 0.3 + 0.35 * f.lam);
+      else if (c === 'dark' || c === 'tyre') fill = dk ? mix('paper', 'muted', 0.25 + 0.3 * shade) : mix('ink', 'muted', 0.15 + 0.35 * shade);
+      else if (c === 'hub') fill = dk ? mix('muted', 'ink', 0.3 + 0.4 * shade) : mix('muted', 'paper', 0.2 + 0.5 * shade);
+      else if (c === 'cab') fill = dk ? mix('muted', 'ink', 0.35 + 0.55 * shade) : mix('faint', 'tint', 0.15 + 0.7 * shade);
       else fill = dk ? mix('muted', 'ink', 0.25 + 0.6 * shade) : mix('faint', 'paper', 0.05 + 0.75 * shade);
       ctx.fillStyle = fill;
       ctx.strokeStyle = dk ? rgba('paper', 0.35) : rgba('ink', 0.35);
@@ -357,6 +395,29 @@
       for (var i = 1; i < f.sp.length; i++) ctx.lineTo(f.sp[i][0], f.sp[i][1]);
       ctx.closePath(); ctx.fill(); ctx.stroke();
     });
+  }
+  function glow(q, key, a, r) {
+    var p = project(q[0], q[1], q[2]); if (!p) return;
+    var g = ctx.createRadialGradient(p[0], p[1], 0, p[0], p[1], r);
+    g.addColorStop(0, rgba(key, a)); g.addColorStop(1, rgba(key, 0));
+    ctx.fillStyle = g; ctx.fillRect(p[0] - r, p[1] - r, 2 * r, 2 * r);
+  }
+  function drawTruck() {
+    // sits on the deflected deck and pitches gently with the road
+    var y0 = camber(truckX) + deflect(truckX);
+    var sl = (camber(truckX + 2.5) - camber(truckX - 2.5) + 0.25 * (deflect(truckX + 2.5) - deflect(truckX - 2.5))) / 5;   // the bend is exaggerated, so follow only a little of it
+    var c = 1 / Math.hypot(1, sl), s = sl * c;
+    var toWorld = function (v) { return [truckX + v[0] * c - v[1] * s, y0 + v[0] * s + v[1] * c, -2.4 + v[2]]; };
+    paintFaces(TRUCK.faces, toWorld, true);
+    paintFaces(TRUCK.decals, toWorld, true);
+    TRUCK.lights.forEach(function (q) { glow(toWorld(q), 'teal-bright', 0.75, 6); });
+    TRUCK.tail.forEach(function (q) { glow(toWorld(q), 'teal', 0.5, 4); });
+  }
+  function drawDrone(t, pos, heading, lensOnly) {
+    var dk = isDark();
+    var toWorld = droneFrame(t, pos, heading).toWorld;
+    if (lensOnly) return toWorld(gimbalPoint(DRONE.lensTip));
+    paintFaces(DRONE.faces.concat(DRONE.head.map(function (f) { return { v: f.v.map(gimbalPoint), c: f.c }; })), toWorld, false);
     // spinning props: blurred discs + two blades each
     DRONE.motors.forEach(function (m, j) {
       var hub = toWorld([m[0], 0.64, m[1]]), dir = j % 2 ? 1 : -1, n = 22;
@@ -434,8 +495,8 @@
     DEFECTS.forEach(function (d, j) {
       if (Math.hypot(g[0] - d.x, g[1] - d.y, g[2] - d.z) < 4.6 && !(found[j] && t - found[j] < TOTAL * 0.6)) { found[j] = t; dets.push({ j: j, t0: t }); }
     });
-    dets = dets.filter(function (q) { return t - q.t0 < 5200; });
-    var lit = {}; dets.forEach(function (q) { lit[q.j] = 1 - Math.max(0, (t - q.t0 - 3800) / 1400); });
+    dets = dets.filter(function (q) { return t - q.t0 < 4200; });
+    var lit = {}; dets.forEach(function (q) { lit[q.j] = 1 - Math.max(0, (t - q.t0 - 3000) / 1200); });
 
     var behind = dpos[2] > 0;                                  // far-side leg: drone sits behind the bridge
     aimGimbal(t, dpos, heading, g, brSnap || reduce); brSnap = false;
@@ -453,7 +514,7 @@
       var near = Math.max(0, Math.min(1, (cam.D + 70 - p[3]) / 140));
       if (k === 4) { bin(bins.w, p[0], p[1], 0.8 + near, 0.07 + 0.22 * near); continue; }
       if (k === 5) { bin(bins.r, p[0], p[1], 0.8 + 0.6 * near, 0.05 + 0.12 * near); continue; }
-      if (k >= 10 && lit[k - 10] > 0) { bin(bins.d, p[0], p[1], 1.5 + 1.1 * near, 0.55 + 0.45 * lit[k - 10]); continue; }
+      if (k >= 10) { if (lit[k - 10] > 0) bin(bins.d, p[0], p[1], 1.5 + 1.1 * near, 0.55 + 0.45 * lit[k - 10]); continue; }   // damage shows only once found
       var ex = x - g[0], ey = y - g[1], ez = z - g[2], d2 = ex * ex + ey * ey + ez * ez;
       if (d2 < r2s) { seen[i] = t; bin(bins.h, p[0], p[1], 1.3 + 1.1 * near, 0.7 + 0.3 * (1 - d2 / r2s)); continue; }
       var age = t - seen[i];
@@ -484,11 +545,7 @@
 
     // the truck (live load), riding the deflected deck
     if (truckX > -L - 6 && truckX < L + 6) {
-      ctx.fillStyle = rgba(dk ? 'ink' : 'muted', dk ? 0.6 : 0.65);
-      for (i = 0; i < TRUCK.length; i += 3) {
-        var tx = truckX + TRUCK[i], p2 = project(tx, camber(tx) + deflect(tx) + TRUCK[i + 1], -2.4 + TRUCK[i + 2]); if (!p2) continue;
-        var r2 = 0.9 + 0.7 * Math.max(0, Math.min(1, (cam.D + 70 - p2[3]) / 140)); ctx.fillRect(p2[0] - r2 / 2, p2[1] - r2 / 2, r2, r2);
-      }
+      drawTruck();
       var lp = project(truckX, camber(truckX) + deflect(truckX) + 4.6, -2.4);
       if (lp && Math.abs(truckX) < L - 8 && !cam.mob) {          // label only where there's room
         ctx.font = '500 10px ' + MONO; ctx.textAlign = 'center'; ctx.fillStyle = rgba('teal', 0.9);
@@ -529,7 +586,7 @@
     ctx.font = '500 10.5px ' + MONO; ctx.textBaseline = 'alphabetic';
     dets.forEach(function (q) {
       var age = t - q.t0, d = DEFECTS[q.j], p = project(d.x, d.y + (q.j === 1 ? deflect(d.x) : 0), d.z); if (!p) return;
-      var a = age < 260 ? age / 260 : (age > 3800 ? 1 - (age - 3800) / 1400 : 1);
+      var a = age < 260 ? age / 260 : (age > 3000 ? 1 - (age - 3000) / 1200 : 1);
       var s = Math.max(14, p[2] * 2.6) * (age < 260 ? 1.6 - 0.6 * age / 260 : 1);
       box2(p[0] - s, p[1] - s * 0.7, s * 2, s * 1.4, a, d.label);
     });
